@@ -55,7 +55,7 @@ test('Stripe payload uses server totals, fixed expiry and stable idempotency key
   await gateway.create(b, f.runtime.baseUrl, 'private-token'); await gateway.create(b, f.runtime.baseUrl, 'private-token');
   const fields = calls[0].options.body, amounts = [...fields.entries()].filter(([key]) => /\[unit_amount\]$/.test(key)).reduce((sum, [, value]) => sum + Number(value), 0);
   assert.equal(amounts, b.quote.totalPence); assert.equal(fields.get('expires_at'), String(b.expires_at));
-  assert.equal(fields.get('payment_method_types[0]'), 'card'); assert.ok(fields.get('success_url').endsWith('#token=private-token'));
+  assert.equal(fields.has('payment_method_types[0]'), false); assert.ok(fields.get('success_url').endsWith('#token=private-token'));
   assert.equal(calls[0].options.headers['Idempotency-Key'], calls[1].options.headers['Idempotency-Key']);
   assert.equal(fields.get('client_reference_id'), b.id);
 });

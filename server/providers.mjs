@@ -1,3 +1,4 @@
+import { guestConfirmationEmail } from './confirmation-email.mjs';
 import { Buffer } from 'node:buffer';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import pricing from '../public/assets/pricing.js';
@@ -68,7 +69,7 @@ export class EmailGateway {
   constructor(options, fetcher = fetch) { this.options = options; this.fetcher = (...args) => fetcher(...args); }
   async send(message, booking, context = {}) {
     const { from, ownerEmail, apiKey } = this.options;
-    const { isOwner, subject, text, html } = bookingEmailContent(message, booking, ownerEmail, context);
+    const { isOwner, subject, text, html, replyTo } = bookingEmailContent(message, booking, ownerEmail, context);
     const snapshot = booking.data.policySnapshot;
     const confirmed = ['guest', 'owner'].includes(message.kind);
     const attachment = confirmed && snapshot ? {
@@ -78,7 +79,7 @@ export class EmailGateway {
     const response = await this.fetcher('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'Idempotency-Key': 'summit-' + message.id },
-      body: JSON.stringify({ from, to: [isOwner ? ownerEmail : booking.data.contact.email], reply_to: ownerEmail, subject, text, html, ...(attachment ? { attachments: [attachment] } : {}) }),
+      body: JSON.stringify({ from, to: [isOwner ? ownerEmail : booking.data.contact.email], reply_to: replyTo || ownerEmail, subject, text, html, ...(attachment ? { attachments: [attachment] } : {}) }),
       signal: AbortSignal.timeout(15000)
     });
     const result = await response.json();
@@ -109,6 +110,7 @@ function emailDetail(label, value) {
 // Inline styles, presentation tables and system fonts keep the core design
 // readable when an email client removes the optional mobile style block.
 export function bookingEmailContent(message, booking, ownerEmail, context = {}) {
+  if (message.kind === 'guest') return guestConfirmationEmail(booking, context);
   const q = booking.quote, contact = booking.data.contact, s = q.selection;
   const isOwner = message.kind.startsWith('owner') || message.kind === 'review';
   const cancelled = message.kind.includes('cancelled'), review = message.kind === 'review';

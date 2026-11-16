@@ -108,7 +108,7 @@
     get('booking-terms-link').href = settings.termsUrl; get('booking-privacy-link').href = settings.privacyUrl;
     document.querySelectorAll('[data-policy]').forEach(function(link) { link.href = settings[link.dataset.policy === 'terms' ? 'termsUrl' : 'privacyUrl']; });
     var rateDescription = get('page-rate-description');
-    if (rateDescription) rateDescription.textContent = 'Starting nightly rates for ' + settings.baseGuests + ' guests. Choose your dates, party size and extras for a full quote. Cleaning included.';
+    if (rateDescription) rateDescription.textContent = 'Choose your dates, party size and extras for a full quote. Cleaning included.';
     get('page-sofa-price').textContent = P.money(settings.sofaBedPerStayPence);
     get('page-sofa-list-price').textContent = P.money(settings.sofaBedPerStayPence);
     get('booking-sofa-price').textContent = P.money(settings.sofaBedPerStayPence) + ' per booking';
@@ -118,9 +118,6 @@
       paymentsEnabled ? (settings.pricesApproved ? 'Book direct · Full payment secures your stay.' : 'Draft prices · Online booking is not open yet.') :
       'Booking preview · Online payment is not open yet. You can explore your stay below.';
     get('calendar-note').textContent = 'Choose arrival, then departure. Nightly prices shown are for ' + settings.baseGuests + ' guests.';
-    document.querySelectorAll('[data-base-rate]').forEach(function(element) { element.textContent = P.money(settings[element.dataset.baseRate]); });
-    var notice = get('page-pricing-note');
-    if (notice) notice.textContent = settings.pricesApproved ? 'Choose dates and guest numbers for your full quote. Cleaning included.' : 'Draft rates for review. Guest supplements and hamper prices are illustrative and will be confirmed before bookings open.';
     syncGuestOptions(); syncDetails(); updatePay();
   }
   var ready = (async function() {

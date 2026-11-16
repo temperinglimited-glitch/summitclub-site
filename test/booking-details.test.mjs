@@ -140,7 +140,7 @@ test('guest emails attach the exact stored terms and include private registratio
   let payload;
   const mailer = new EmailGateway({ from: 'Summit Club <bookings@summitclub.co>', ownerEmail: 'owner@example.com', apiKey: 'fake-test-key' }, async (_, options) => { payload = JSON.parse(options.body); return new Response('{"id":"email_fake"}', { status: 200 }); });
   await mailer.send({ id: 'test-message', kind: 'guest' }, booking, { registrationUrl });
-  assert.match(payload.html, /COMPLETE GUEST REGISTRATION/); assert.match(payload.text, /Sausages; Bacon; Eggs; Baked beans/); assert.ok(!payload.text.includes('6 Free-range eggs')); assert.match(payload.text, /stocked before arrival/);
+  assert.match(payload.html, /FINISH REGISTRATION/); assert.match(payload.text, /Sausages; Bacon; Eggs; Baked beans/); assert.ok(!payload.text.includes('6 Free-range eggs')); assert.match(payload.text, /stocked before arrival/);
   assert.ok(payload.text.includes(registrationUrl));
   assert.match(payload.text, /48 hours/);
   const attachment = Buffer.from(payload.attachments[0].content, 'base64').toString('utf8');

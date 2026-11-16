@@ -1,0 +1,78 @@
+SUMMIT CLUB — FULL WEBSITE UPLOAD
+16 November 2026
+
+THIS PACK REPLACES THE NEED TO APPLY THE EARLIER SMALL UPDATE PACKS.
+It contains the complete current application source and all website images.
+It has been prepared and tested locally; it has NOT been uploaded or deployed.
+
+UPLOAD TO GITHUB
+1. Download and extract Summit_Club_Full_Website_2026-11-16.zip.
+2. Open https://github.com/temperinglimited-glitch/summitclub-site
+   and choose the main branch.
+3. At the repository root (where package.json and wrangler.test.jsonc are),
+   choose Add file > Upload files.
+4. Upload ALL extracted contents together, preserving folder paths:
+   cloudflare/, config/, public/, scripts/, server/, test/, docs/
+   plus the root package.json, wrangler.test.jsonc, README.md,
+   START_HERE_UPLOAD.txt and FULL_PACK_MANIFEST.json.
+   Include the supplied dotfiles/templates if your file chooser shows them.
+5. Allow the upload to finish and commit all changes in ONE commit.
+   Use a message such as: Full website update — 16 November 2026.
+6. Wait for the active Cloudflare deployment to succeed, then hard-refresh
+   test.summitclub.co or reopen it in a private browser window.
+
+Upload the extracted contents, NOT the ZIP file and NOT an enclosing project
+folder. In the commit preview you should see public/index.html, not
+Summit_Club_Full_Website_2026-11-16/public/index.html.
+Replace files at their matching paths. Do not delete the GitHub repository,
+Cloudflare Worker, Durable Object or existing deployment before uploading.
+Older root index.html/styles.css may remain in GitHub; they are legacy files
+and are not the published output when Pages is configured as below.
+
+CLOUDFLARE SETTINGS — KEEP THE EXISTING CONNECTIONS
+Public summitclub.co Pages project:
+  Build command: npm run build:cloudflare
+  Build output directory: dist/public
+
+Existing summitclub-booking-test private Worker for test.summitclub.co:
+  Build command: npm run build:cloudflare
+  Deploy command: npx wrangler deploy --config wrangler.test.jsonc
+  Node version: 24.20.0 (or another supported Node 24 version)
+
+The Worker name, domain, Durable Object class, migration tag and storage key
+are unchanged. wrangler.test.jsonc retains keep_vars=true and the existing
+non-secret test/email settings from GitHub main. Secret values and booking
+records live separately in Cloudflare and are not replaced by this source pack.
+Do not change Cloudflare accounts or reconnect the old failed build connection.
+There is no need to re-enter your Stripe or Resend keys for an ordinary update.
+The public site still says bookings are opening soon; this is not a live launch.
+
+CHECK AFTER DEPLOYMENT
+- Footer shows the full Clontafleece Road address and Google Maps link.
+- No three-tier seasonal pricing display on the website.
+- Named lodges only; no "Best available lodge" and no bedroom-count selector.
+- Small/large hampers show £30/£45 and the 48-hour notice.
+- Living-room image has the corrected hillside and blue sky.
+- A new Stripe TEST booking reaches the personalised confirmation page.
+- The guest email reflects the actual booking, attaches the accepted terms,
+  and Reply points to hello@summitclub.co.
+- Group registration saves one guest privately. Reopen the booking page to
+  see the missing count decrease; complete remaining entries and see thanks.
+- A pending, cancelled or review booking is not labelled as successfully booked.
+
+KNOWN FOLLOW-UPS
+Arrival directions and door codes must still be sent manually two days before
+arrival, or promptly for bookings made within two days. Automatic sending is
+not part of this pack. The optional personal "Our tip" awaits your chosen tip.
+Existing email bodies do not change retrospectively; new messages use the new
+format. No historic guest emails are resent simply by replacing the templates.
+
+VALIDATION
+80/80 automated tests pass on Node.js 24.20.0.
+Cloudflare public/private asset build passes; syntax and local asset paths checked.
+Archive and file checksums verified. No hosted Worker deploy or live provider
+transaction was performed as part of packaging. Existing bookings are not changed.
+
+The README explains the contents and remaining operational steps. The docs
+folder retains setup guidance and references; START_HERE_UPLOAD.txt takes
+precedence over old initial-setup instructions such as setting email off.

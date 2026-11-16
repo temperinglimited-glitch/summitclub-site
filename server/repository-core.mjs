@@ -82,14 +82,30 @@ export class CoreRepository {
   get(id) { return this.decode(this.db.prepare('SELECT * FROM bookings WHERE id=?').get(id)); }
   byRequest(key) { return this.decode(this.db.prepare('SELECT * FROM bookings WHERE request_key=?').get(key)); }
   list() { return this.db.prepare('SELECT * FROM bookings ORDER BY created_at DESC LIMIT 1000').all().map(r => this.decode(r)); }
-  saveRegistration(id, value, now) {
+  saveRegistration(id, value, now, expectedRegistration) {
     return this.transaction(() => {
       const booking = this.get(id);
       if (!booking || booking.status !== 'confirmed') throw new BookingError('The booking is no longer confirmed.', 409);
+      if (expectedRegistration !== undefined && expectedRegistration !== JSON.stringify(booking.data.registration || null)) throw new BookingError('The register has changed. Refresh before saving so everyone’s details are kept.', 409);
       const data = { ...booking.data, registration: { ...value, updatedAt: now } };
       this.db.prepare('UPDATE bookings SET data_json=?,updated_at=? WHERE id=?').run(JSON.stringify(data), now, id);
       return this.get(id);
     });
+  }
+  saveGuestRegistration(id, slot, guest, now) {
+    return this.transaction(() => {
+      const booking = this.get(id);
+      if (!booking || booking.status !== 'confirmed') throw new BookingError('The booking is no longer confirmed.', 409);
+      const guests = [...(booking.data.registration?.guests || [])];
+      if (guests[slot]) throw new BookingError('That entry has already been saved. Refresh to choose an unfilled entry, or contact us for a correction.', 409);
+      guests[slot] = guest;
+      const data = { ...booking.data, registration: { guests, accuracyConfirmed: true, updatedAt: now } };
+      this.db.prepare('UPDATE bookings SET data_json=?,updated_at=? WHERE id=?').run(JSON.stringify(data), now, id);
+      return this.get(id);
+    });
+  }
+  guestEmailStatus(id) {
+    return this.db.prepare("SELECT status FROM outbox WHERE booking_id=? AND kind='guest'").get(id)?.status || 'pending';
   }
   available(lodgeId, from, to) {
     return !this.db.prepare('SELECT 1 FROM night_locks WHERE lodge_id=? AND night>=? AND night<? LIMIT 1').get(lodgeId, from, to);

@@ -173,5 +173,6 @@ test('Cloudflare build separates the public brochure from private booking and ad
   assert.equal(existsSync(new URL('../dist/test/.env', import.meta.url)), false);
   const worker = JSON.parse(readFileSync(new URL('../wrangler.test.jsonc', import.meta.url), 'utf8'));
   assert.equal(worker.assets.run_worker_first, true); assert.equal(worker.workers_dev, false);
-  assert.equal(worker.vars.OWNER_EMAIL, owner); assert.equal(worker.vars.TESTER_EMAILS, owner);
+  assert.equal(worker.vars.OWNER_EMAIL, owner); assert.ok(worker.vars.TESTER_EMAILS.split(',').includes(owner));
+  assert.ok(worker.vars.TESTER_EMAILS.split(',').includes('catriona@temperedthinking.com'));
 });

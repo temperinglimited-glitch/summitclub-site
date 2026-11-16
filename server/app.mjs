@@ -2,6 +2,7 @@ import { Buffer } from 'node:buffer';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import pricing from '../public/assets/pricing.js';
 import bookingDetails from '../public/assets/booking-details.js';
+import stayCopy from '../public/assets/stay-copy.js';
 import { POLICY_VERSION, TERMS_URL, PRIVACY_URL, readiness, policySnapshot, hamperInfo, hamperReady, cancellationSummary } from './policies.mjs';
 import { BookingError } from './repository-core.mjs';
 import { verifyStripeSignature } from './providers.mjs';
@@ -21,6 +22,8 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
   function statusUrl(id) { return runtime.baseUrl + '/booking-status.html?id=' + id + '#token=' + token(id); }
   function registrationToken(id) { return createHmac('sha256', runtime.receiptSecret).update('summit-register:' + id).digest('base64url'); }
   function registrationUrl(id) { return runtime.baseUrl + '/guest-registration.html?id=' + id + '#token=' + registrationToken(id); }
+  function groupToken(id) { return createHmac('sha256', runtime.receiptSecret).update('summit-register-group:' + id).digest('base64url'); }
+  function groupRegistrationUrl(id) { return runtime.baseUrl + '/guest-registration.html?id=' + id + '&group=1#token=' + groupToken(id); }
   function limit(ip, group, max) {
     const key = String(ip || 'unknown') + ':' + group;
     const point = rates.get(key);
@@ -82,7 +85,7 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
       }
       if (runtime.emailEnabled && mailer) for (const message of repo.messages(now())) {
         const booking = repo.get(message.booking_id);
-        try { repo.sent(message.id, await mailer.send(message, booking, { registrationUrl: registrationUrl(booking.id) })); }
+        try { repo.sent(message.id, await mailer.send(message, booking, { registrationUrl: registrationUrl(booking.id), groupRegistrationUrl: groupRegistrationUrl(booking.id) })); }
         catch (error) { repo.messageFailed(message.id, now(), message.attempts, error.deliveryCode); }
       }
     })().finally(() => { maintenancePromise = null; });
@@ -216,6 +219,28 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
         throw new BookingError('Not found.', 404);
       }
       if (path === '/api/config' && method === 'GET') return json({ settings: repo.settings(), today: today(), mode: runtime.mode, paymentsEnabled: runtime.paymentsEnabled, policyVersion: POLICY_VERSION, policyHash: policySnapshot().sha256, cancellationSummary, hamperInformation: readiness().business.hamperInformation });
+      if (path === '/api/group-registration' && ['GET', 'POST'].includes(method)) {
+        const id = url.searchParams.get('id');
+        if (!uuid(id) || !equal(request.headers.get('authorization') || '', 'Bearer ' + groupToken(id))) throw new BookingError('Use the registration link shared by your lead guest.', 401);
+        const booking = repo.get(id);
+        if (!booking || booking.status !== 'confirmed') throw new BookingError('Registration is available for confirmed bookings only.', 409);
+        if (today() > pricing.addDays(booking.check_out, 1)) throw new BookingError('This registration link has expired. Contact Summit Club to make a correction.', 410);
+        const progress = stayCopy.progress(booking);
+        if (!progress.childAgesKnown) throw new BookingError('Please contact Summit Club to record the children’s ages before completing registration.', 409);
+        if (method === 'POST') {
+          limit(context.ip, 'registration', 20);
+          const value = await body(request), slot = value.slot;
+          if (!Number.isInteger(slot) || slot < 0 || slot >= progress.required) throw new BookingError('Choose an unfilled register entry.');
+          // Validate a single entry with the same rules as the lead guest form.
+          const single = { quote: { selection: { adults: 1, children: 0 } }, data: {} };
+          const checked = bookingDetails.registration({ guests: [value.guest], accuracyConfirmed: value.accuracyConfirmed }, single);
+          repo.saveGuestRegistration(id, slot, checked.guests[0], now());
+          return json({ saved: true });
+        }
+        const slots = Array.from({ length: progress.required }, (_, i) => i).filter(i => !booking.data.registration?.guests[i]);
+        // The shared link never returns names, addresses, or document details.
+        return json({ id, lodge: booking.quote.lodge.name, checkIn: booking.check_in, checkOut: booking.check_out, count: progress.required, childAgesKnown: true, slots, complete: progress.complete });
+      }
       if (path === '/api/guest-registration' && ['GET', 'PUT'].includes(method)) {
         const id = url.searchParams.get('id');
         if (!uuid(id) || !equal(request.headers.get('authorization') || '', 'Bearer ' + registrationToken(id))) throw new BookingError('Use the private registration link in your confirmation email.', 401);
@@ -224,13 +249,15 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
         if (today() > pricing.addDays(booking.check_out, 1)) throw new BookingError('This registration link has expired. Contact Summit Club to make a correction.', 410);
         if (method === 'PUT') {
           limit(context.ip, 'registration', 20);
-          const value = bookingDetails.registration(await body(request), booking);
-          repo.saveRegistration(id, value, now());
+          const input = await body(request);
+          if ((input.version || booking.data.registration && !stayCopy.progress(booking).complete) && input.version !== digest(JSON.stringify(booking.data.registration || null))) throw new BookingError('The register has changed. Refresh before saving so everyone’s details are kept.', 409);
+          const value = bookingDetails.registration(input, booking);
+          repo.saveRegistration(id, value, now(), JSON.stringify(booking.data.registration || null));
           return json({ saved: true });
         }
         const ages = booking.data.details?.childAges;
         const count = booking.quote.selection.adults + (ages || []).filter(age => age >= 16).length;
-        return json({ id, lodge: booking.quote.lodge.name, checkIn: booking.check_in, checkOut: booking.check_out, count, childAgesKnown: !booking.quote.selection.children || Array.isArray(ages) && ages.length === booking.quote.selection.children, leadGuest: { name: booking.data.contact.name, address: booking.data.contact.address || null }, registration: booking.data.registration || null });
+        return json({ id, lodge: booking.quote.lodge.name, checkIn: booking.check_in, checkOut: booking.check_out, count, childAgesKnown: !booking.quote.selection.children || Array.isArray(ages) && ages.length === booking.quote.selection.children, leadGuest: { name: booking.data.contact.name, address: booking.data.contact.address || null }, registration: booking.data.registration || null, complete: stayCopy.progress(booking).complete, version: digest(JSON.stringify(booking.data.registration || null)) });
       }
       if (path === '/api/availability' && method === 'GET') {
         const settings = repo.settings(), from = url.searchParams.get('from'), to = url.searchParams.get('to');
@@ -260,9 +287,12 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
         return json({
           id: booking.id, status: booking.status, quote: booking.quote,
           guestName: booking.data.contact.name, expiresAt: booking.expires_at,
+          registrationProgress: stayCopy.progress(booking),
+          emailStatus: repo.guestEmailStatus(booking.id),
+          groupRegistrationUrl: booking.status === 'confirmed' ? groupRegistrationUrl(booking.id) : null,
           checkoutUrl: booking.status === 'checkout' && booking.expires_at > now() ? booking.checkout_url : null,
           registrationUrl: booking.status === 'confirmed' ? registrationUrl(booking.id) : null,
-          mode: runtime.mode
+          mode: booking.data.paymentMode || runtime.mode
         });
       }
       throw new BookingError('Not found.', 404);
@@ -271,5 +301,5 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
       return json({ error: status === 500 ? 'This step could not be completed. Please try again.' : error.message }, status);
     }
   }
-  return { handle, maintenance, token, registrationToken, findQuote };
+  return { handle, maintenance, token, registrationToken, groupToken, findQuote };
 }

@@ -62,3 +62,12 @@
 @media print{.policy-card{max-width:none;margin:0;padding:0}.policy-card,.policy-card p{color:#000!important;background:#fff!important}.policy-card nav{display:none}}
 @media(max-width:850px){.booking-dialog{padding:24px 18px}.booking-layout{grid-template-columns:1fr;gap:28px}.booking-calendar{position:static}.booking-tips{display:none}.booking-day{min-height:60px}.owner-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:460px){.booking-fields,.owner-grid{grid-template-columns:1fr 1fr;gap:10px}.booking-day{min-height:49px}.booking-day small{font-size:8px}.booking-hamper,.booking-quote{padding:16px}.booking-top h2{font-size:32px}.booking-dialog{width:calc(100% - 16px);max-height:96svh;padding:18px 12px}.owner-page{padding:28px 16px}.owner-panel{padding:16px}.owner-grid{grid-template-columns:1fr}}
+
+/* Booking confirmation: shared website palette and clear next steps. */
+.stay-section { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line, #2c362c); }
+.stay-section h2 { margin-top: 0; font-size: clamp(24px, 4vw, 32px); }
+.stay-list { padding-left: 20px; }
+.stay-list li { margin-bottom: 12px; overflow-wrap: anywhere; }
+.stay-register { padding: 24px; border: 1px solid #46503e; background: #1a221a; }
+.stay-register .btn { margin: 0 8px 12px 0; white-space: normal; }
+.stay-register input[readonly] { display: block; width: 100%; margin-top: 10px; }

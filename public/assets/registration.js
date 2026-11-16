@@ -1,9 +1,10 @@
 (function() {
   'use strict';
   var D = window.SummitDetails, get = function(id) { return document.getElementById(id); };
-  var id = new URLSearchParams(location.search).get('id'), token = new URLSearchParams(location.hash.slice(1)).get('token'), key = 'summit-register-' + id;
+  var id = new URLSearchParams(location.search).get('id'), token = new URLSearchParams(location.hash.slice(1)).get('token'), key = 'summit-register-' + (new URLSearchParams(location.search).get('group') === '1' ? 'group-' : '') + id;
   try { if (token) sessionStorage.setItem(key, token); else token = sessionStorage.getItem(key); } catch (_) {}
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  var group = new URLSearchParams(location.search).get('group') === '1', version, slotSelect;
   var entries = [], busy = false, complete = false;
   function node(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
   function field(area, title, value, max, optional) {
@@ -31,17 +32,30 @@
     if (returnHome) setTimeout(function() { location.replace('index.html'); }, 5000);
   }
   function render(data) {
-    if (data.registration) { showComplete(false); return; }
+    version = data.version;
+    if (data.complete || data.registration && data.registration.guests.filter(Boolean).length === data.count) { showComplete(false); return; }
     get('registration-stay').textContent = data.lodge + ' · ' + data.checkIn + ' to ' + data.checkOut;
     if (!data.childAgesKnown) throw new Error('Please contact us with the children’s ages on arrival so we can prepare your register.');
     get('registration-message').textContent = 'A few details for the visitor register, before you arrive.';
-    var existing = [];
-    for (var i = 0; i < data.count; i++) {
-      var value = existing[i] || (i === 0 ? data.leadGuest : {}), area = node('fieldset'); area.className = 'registration-entry';
-      area.appendChild(node('legend', i === 0 ? 'Lead guest · 18+' : 'Guest ' + (i + 1) + ' · aged 16 or over'));
+    var existing = data.registration && data.registration.guests || [];
+    if (group) {
+      get('registration-form').querySelector('p').textContent = 'Complete your own entry only. You cannot view other guests’ details here. Do not upload identity-document images. Only share this link with the people staying.';
+      var slotLabel = node('label', 'Your register entry'), slots = node('select'); slotLabel.className = 'booking-field'; slots.required = true;
+      slots.appendChild(node('option', 'Choose an unfilled entry')); slots.firstChild.value = '';
+      data.slots.forEach(function(slot) { var option = node('option', slot === 0 ? 'Lead guest · 18+' : 'Guest ' + (slot + 1) + ' · aged 16 or over'); option.value = String(slot); slots.appendChild(option); });
+      slotSelect = slots; slotLabel.appendChild(slots); get('registration-guests').appendChild(slotLabel);
+      get('registration-save').textContent = 'Save my registration';
+      var consent = get('registration-accurate').parentElement.querySelector('span');
+      consent.replaceChildren(document.createTextNode('I confirm my details are accurate and I have read the '));
+      var privacyLink = node('a', 'privacy notice'); privacyLink.href = 'privacy.html'; privacyLink.target = '_blank'; privacyLink.rel = 'noopener noreferrer'; consent.appendChild(privacyLink); consent.appendChild(document.createTextNode('.'));
+    }
+    for (var i = 0; i < (group ? 1 : data.count); i++) {
+      if (existing[i]) { entries.push({ saved: existing[i] }); get('registration-guests').appendChild(node('p', 'Guest ' + (i + 1) + ' is registered. Contact us for corrections.')); continue; }
+      var value = existing[i] || (i === 0 && !group ? data.leadGuest : {}), area = node('fieldset'); area.className = 'registration-entry';
+      area.appendChild(node('legend', group ? 'Your details · aged 16 or over' : i === 0 ? 'Lead guest · 18+' : 'Guest ' + (i + 1) + ' · aged 16 or over'));
       var entry = { name: field(area, 'Full name', value.name, 100), nationality: field(area, 'Nationality', value.nationality, 80) };
       entry.address = addressFields(area, value.address);
-      if (i > 0 && data.leadGuest.address) {
+      if (i > 0 && data.leadGuest.address && !entries[0].saved) {
         var copy = node('button', 'Use lead guest’s address'); copy.type = 'button'; copy.className = 'btn';
         (function(fields) { copy.addEventListener('click', function() { Object.keys(fields).forEach(function(k) { fields[k].value = entries[0].address[k].value; }); fields.country.dispatchEvent(new Event('change')); }); })(entry.address);
         area.appendChild(copy);
@@ -65,17 +79,18 @@
     get('registration-form').hidden = false;
   }
   async function api(method, value) {
-    var response = await fetch('/api/guest-registration?id=' + encodeURIComponent(id), { method: method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: value ? JSON.stringify(value) : undefined, signal: AbortSignal.timeout(15000) });
+    var response = await fetch((group ? '/api/group-registration?id=' : '/api/guest-registration?id=') + encodeURIComponent(id), { method: method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: value ? JSON.stringify(value) : undefined, signal: AbortSignal.timeout(15000) });
     var data = await response.json(); if (!response.ok) throw new Error(data.error || 'Please try again.'); return data;
   }
   get('registration-form').addEventListener('submit', async function(event) {
     event.preventDefault(); if (busy || complete || !this.reportValidity()) return;
     busy = true; get('registration-save').disabled = true; get('registration-error').hidden = true;
     try {
-      var guests = entries.map(function(e) { return { name: e.name.value, nationality: e.nationality.value, address: readAddress(e.address), travelDetailsRequired: e.travel.value === 'yes', documentNumber: e.documentNumber.value, documentIssuePlace: e.documentIssuePlace.value, nextDestination: e.nextDestination.value }; });
-      var result = await api('PUT', { guests: guests, accuracyConfirmed: get('registration-accurate').checked });
+      var guests = entries.map(function(e) { if (e.saved) return e.saved; return { name: e.name.value, nationality: e.nationality.value, address: readAddress(e.address), travelDetailsRequired: e.travel.value === 'yes', documentNumber: e.documentNumber.value, documentIssuePlace: e.documentIssuePlace.value, nextDestination: e.nextDestination.value }; });
+      var result = await api(group ? 'POST' : 'PUT', group ? { slot: Number(slotSelect.value), guest: guests[0], accuracyConfirmed: get('registration-accurate').checked } : { guests: guests, version: version, accuracyConfirmed: get('registration-accurate').checked });
       if (result.saved !== true) throw new Error('We could not confirm that your guest details were saved. Please try again.');
       showComplete(true);
+      if (group) get('registration-message').textContent = 'Your registration has been saved. We will check it with you on arrival.';
     } catch (error) { get('registration-error').textContent = error.message; get('registration-error').hidden = false; }
     finally { busy = false; get('registration-save').disabled = complete; }
   });
