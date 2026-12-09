@@ -19,7 +19,8 @@
     row(list, 'Check in', copy.checkIn); row(list, 'Check out', copy.checkOut); row(list, 'Guests', copy.guests); row(list, 'Bedrooms', copy.bedrooms);
     if (copy.sofa === 'Reserved for children') row(list, 'Sofa bed', copy.sofa);
     row(list, 'Breakfast', copy.breakfast + (copy.hasBreakfast ? ', with chilled items in the fridge when you arrive. Ingredients for one generous breakfast per hamper, ready to cook in your lodge.' : '.'));
-    row(list, 'Paid', window.SummitPricing.money(q.totalPence) + (data.mode === 'test' ? ' · test payment' : ''));
+    if (q.discountPence) row(list, 'Discount', q.promotion.label + ' · ' + q.promotion.percent + '% accommodation · −' + window.SummitPricing.money(q.discountPence));
+    row(list, q.totalPence === 0 ? 'Payment' : 'Paid', q.totalPence === 0 ? 'Complimentary accommodation · no payment required' : window.SummitPricing.money(q.totalPence) + (data.mode === 'test' ? ' · test payment' : ''));
     row(list, 'Booking reference', data.id); row(list, 'Address', S.address);
     var progress = data.registrationProgress, registration = section(progress.complete ? 'Guest registration' : 'One thing before you come');
     registration.classList.add('stay-register'); registration.appendChild(node('p', S.registrationText(progress, true)));

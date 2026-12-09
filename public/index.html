@@ -461,6 +461,11 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
           <div id="booking-hamper-info" class="booking-help" hidden></div>
         </div>
       </fieldset>
+      <div class="booking-promotion">
+        <label class="booking-field">Promotional code <span class="booking-optional">(optional)</span><input id="booking-promo" name="promoCode" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="booking-promo-status"></label>
+        <p><button type="button" class="btn" id="booking-promo-apply">Apply code</button> <button type="button" class="btn" id="booking-promo-remove" hidden>Remove code</button></p>
+        <p class="booking-help" id="booking-promo-status" role="status">Discounts apply to accommodation and guest supplements. Breakfast and sofa-bed extras are charged normally.</p>
+      </div>
       <div id="booking-quote" class="booking-quote" aria-live="polite"><p>Choose your dates to see the total for your stay.</p></div>
       <fieldset><legend>Your details</legend>
         <label class="booking-field">Full name<input id="booking-name" name="name" autocomplete="name" maxlength="100" required></label>
@@ -476,7 +481,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
         </div>
         <label class="booking-field">Country<select id="booking-country" autocomplete="country" required></select></label>
         <label class="booking-field">Special requests <span class="booking-optional">(optional)</span><textarea id="booking-requests" maxlength="500" rows="3" aria-describedby="booking-requests-help"></textarea><span class="booking-help" id="booking-requests-help">Requests are subject to written agreement. Please contact us separately about allergies or access needs; do not enter medical information here.</span></label>
-        <p class="booking-help">After payment, a private registration link lets you add the required details for guests aged 16 or over.</p>
+        <p class="booking-help">After booking, a private registration link lets you add the required details for guests aged 16 or over.</p>
         <label class="booking-consent"><input type="checkbox" id="booking-lead-age" required><span>I am at least 18, will stay at the lodge and am booking for the party shown above.</span></label>
       </fieldset>
       <p class="booking-help" id="booking-cancellation">Full payment on booking. Read the cancellation policy before paying.</p>
@@ -525,6 +530,6 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 <script>window.SUMMIT_BOOKING_DEFAULTS={"brand":"Summit Club","currency":"gbp","pricesApproved":false,"bookingRulesVersion":2,"hamperVersion":2,"openingDate":"2026-12-01","horizonDays":540,"minNights":2,"maxNights":28,"baseGuests":2,"winterPence":25000,"standardPence":36000,"peakPence":42000,"weekendSupplementPence":0,"extraGuestPerNightPence":2500,"sofaBedPerStayPence":3000,"termsVersion":"2026-11-13-draft-3","lodges":[{"id":"lodge-one","name":"Lodge 1 — Roscaire"},{"id":"lodge-two","name":"Lodge 2 — Finn"}],"hampers":[{"id":"breakfast-two","name":"Small breakfast hamper · for two","pricePence":3000},{"id":"breakfast-family","name":"Large breakfast hamper · for four","pricePence":4500}],"peakRanges":[{"from":"2027-02-11","to":"2027-02-15"},{"from":"2027-03-25","to":"2027-04-05"}],"termsUrl":"/booking-terms.html","privacyUrl":"/privacy.html"};</script>
 <script src="assets/pricing.js?v=20261113-breakfast-3" defer></script>
 <script src="assets/booking-details.js?v=20261112-3" defer></script>
-<script src="assets/booking.js?v=20261116-no-tiers" defer></script>
+<script src="assets/booking.js?v=20261209-promo-1" defer></script>
 </body></html>
 

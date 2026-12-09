@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes, createHash } from 'node:crypto';
 import pricing from '../public/assets/pricing.js';
 import { POLICY_VERSION, TERMS_URL, PRIVACY_URL } from './policies.mjs';
 
@@ -22,6 +22,8 @@ export class CoreRepository {
       'price_pence INTEGER NOT NULL CHECK(price_pence>0),PRIMARY KEY(lodge_id,night));',
       'CREATE TABLE IF NOT EXISTS one_bedroom_rates(lodge_id TEXT NOT NULL,night TEXT NOT NULL,',
       'price_pence INTEGER NOT NULL CHECK(price_pence>0),PRIMARY KEY(lodge_id,night));',
+      'CREATE TABLE IF NOT EXISTS promotions(id TEXT PRIMARY KEY,code_hash TEXT UNIQUE NOT NULL,label TEXT NOT NULL,guest_email TEXT NOT NULL,max_nights INTEGER NOT NULL,book_by TEXT NOT NULL,checkout_by TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL);',
+      'CREATE TABLE IF NOT EXISTS promo_redemptions(promo_id TEXT PRIMARY KEY REFERENCES promotions(id),booking_id TEXT UNIQUE NOT NULL REFERENCES bookings(id));',
       'CREATE TABLE IF NOT EXISTS stripe_events(id TEXT PRIMARY KEY, processed_at INTEGER NOT NULL);',
       'CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY,booking_id TEXT NOT NULL REFERENCES bookings(id),',
       'kind TEXT NOT NULL,status TEXT NOT NULL DEFAULT \'pending\',attempts INTEGER NOT NULL DEFAULT 0,',
@@ -127,7 +129,26 @@ export class CoreRepository {
       }
     });
   }
-  reserve({ requestKey, requestHash, quote, data, now, blocked = false }) {
+  promotionByHash(hash) {
+    return this.db.prepare('SELECT p.*,r.booking_id FROM promotions p LEFT JOIN promo_redemptions r ON r.promo_id=p.id WHERE p.code_hash=?').get(hash);
+  }
+  promotions() {
+    return this.db.prepare('SELECT p.id,p.label,p.guest_email,p.max_nights,p.book_by,p.checkout_by,p.active,r.booking_id,b.status AS booking_status FROM promotions p LEFT JOIN promo_redemptions r ON r.promo_id=p.id LEFT JOIN bookings b ON b.id=r.booking_id ORDER BY p.created_at DESC LIMIT 200').all();
+  }
+  createPromotion(input, now, today) {
+    const email = String(input.email || '').trim().toLowerCase();
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BookingError('Enter the invited guest’s email address.');
+    const nights = pricing.integer(Number(input.maxNights), this.settings().minNights, this.settings().maxNights, 'maximum nights');
+    pricing.date(input.bookBy); pricing.date(input.checkoutBy);
+    if (input.bookBy < today || input.checkoutBy < today || input.bookBy > input.checkoutBy) throw new BookingError('Choose valid booking and departure deadlines.');
+    const code = 'SCG-' + randomBytes(16).toString('hex').toUpperCase(), id = randomUUID();
+    const label = 'Private stay · ' + code.slice(-4);
+    this.db.prepare('INSERT INTO promotions(id,code_hash,label,guest_email,max_nights,book_by,checkout_by,created_at) VALUES(?,?,?,?,?,?,?,?)')
+      .run(id, createHash('sha256').update(code).digest('hex'), label, email, nights, input.bookBy, input.checkoutBy, now);
+    return { id, code, label, email, maxNights: nights, bookBy: input.bookBy, checkoutBy: input.checkoutBy };
+  }
+  disablePromotion(id) { this.db.prepare('UPDATE promotions SET active=0 WHERE id=?').run(id); }
+  reserve({ requestKey, requestHash, quote, data, now, blocked = false, complimentary = false }) {
     return this.transaction(() => {
       const existing = requestKey ? this.byRequest(requestKey) : null;
       if (existing) {
@@ -135,14 +156,21 @@ export class CoreRepository {
         return existing;
       }
       if (!this.available(quote.lodge.id, quote.selection.checkIn, quote.selection.checkOut)) throw new BookingError('Those nights have just been reserved. Please choose another lodge or dates.', 409);
-      const id = randomUUID(), status = blocked ? 'blocked' : 'creating';
+      const id = randomUUID(), status = blocked ? 'blocked' : complimentary ? 'confirmed' : 'creating';
+      if (complimentary && (quote.totalPence !== 0 || quote.promotion?.type !== 'private' || quote.promotion.percent !== 100)) throw new BookingError('A valid private invitation is required for a complimentary stay.');
       // Stripe requires at least 30 minutes at creation. One hour leaves room for safe retries.
-      const expires = blocked ? null : now + 3600;
+      const expires = blocked || complimentary ? null : now + 3600;
       this.db.prepare('INSERT INTO bookings(id,request_key,request_hash,status,lodge_id,check_in,check_out,data_json,quote_json,created_at,expires_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
         .run(id, requestKey || null, requestHash || null, status, quote.lodge.id, quote.selection.checkIn, quote.selection.checkOut, JSON.stringify(data), blocked ? null : JSON.stringify(quote), now, expires, now);
       for (const night of pricing.nights(quote.selection.checkIn, quote.selection.checkOut, 366)) {
         this.db.prepare('INSERT INTO night_locks VALUES(?,?,?)').run(quote.lodge.id, night, id);
       }
+      if (quote.promotion?.type === 'private') {
+        const invitation = this.db.prepare('SELECT active FROM promotions WHERE id=?').get(quote.promotion.id);
+        if (!invitation?.active || this.db.prepare('SELECT 1 FROM promo_redemptions WHERE promo_id=?').get(quote.promotion.id)) throw new BookingError('That private code has just been reserved. Please contact us.', 409);
+        this.db.prepare('INSERT INTO promo_redemptions VALUES(?,?)').run(quote.promotion.id, id);
+      }
+      if (complimentary) { this.enqueue(id, 'guest'); this.enqueue(id, 'owner'); }
       return this.get(id);
     });
   }
@@ -188,7 +216,8 @@ export class CoreRepository {
             }
           } else if (session.status === 'expired' && booking.status !== 'confirmed') {
             this.db.prepare("UPDATE bookings SET status='expired',updated_at=? WHERE id=?").run(now, id);
-            this.db.prepare('DELETE FROM night_locks WHERE booking_id=?').run(id); result = 'expired';
+            this.db.prepare('DELETE FROM night_locks WHERE booking_id=?').run(id);
+            this.db.prepare('DELETE FROM promo_redemptions WHERE booking_id=?').run(id); result = 'expired';
           }
         }
       }
@@ -202,7 +231,7 @@ export class CoreRepository {
       if (!b) throw new BookingError('Booking not found.', 404);
       if (b.status === 'cancelled') return b;
       if (!['confirmed', 'blocked', 'expired'].includes(b.status)) throw new BookingError('Reconcile this checkout with Stripe before releasing its dates.', 409);
-      if (b.status === 'confirmed' && refundAcknowledged !== true) throw new BookingError('Arrange any required refund in Stripe and acknowledge it before releasing the dates.');
+      if (b.status === 'confirmed' && b.data.paymentMethod !== 'complimentary' && refundAcknowledged !== true) throw new BookingError('Arrange any required refund in Stripe and acknowledge it before releasing the dates.');
       this.db.prepare("UPDATE bookings SET status='cancelled',updated_at=? WHERE id=?").run(now, id);
       this.db.prepare('DELETE FROM night_locks WHERE booking_id=?').run(id);
       this.db.prepare("UPDATE outbox SET status='superseded' WHERE booking_id=? AND kind IN ('guest','owner') AND status='pending'").run(id);
@@ -217,6 +246,7 @@ export class CoreRepository {
       if (acknowledged !== true) throw new BookingError('Check Stripe for any completed payment before releasing these dates.');
       this.db.prepare("UPDATE bookings SET status='expired',last_error='Owner verified in Stripe that no payment was received, then released this unresolved reservation.',updated_at=? WHERE id=?").run(now, id);
       this.db.prepare('DELETE FROM night_locks WHERE booking_id=?').run(id);
+      this.db.prepare('DELETE FROM promo_redemptions WHERE booking_id=?').run(id);
       return this.get(id);
     });
   }

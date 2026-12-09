@@ -1,3 +1,4 @@
+import { applyPromotion, promoCode } from './promotions.mjs';
 import { Buffer } from 'node:buffer';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import pricing from '../public/assets/pricing.js';
@@ -58,7 +59,8 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
       .map(l => pricing.quote(settings, { ...normalized, lodgeId: l.id }, { today: today(), overrides: repo.overrides(normalized.checkIn, normalized.checkOut), oneBedroomRates }))
       .sort((a, b) => a.totalPence - b.totalPence || a.lodge.id.localeCompare(b.lodge.id));
     if (!candidates.length) throw new BookingError(normalized.bedrooms === 1 ? 'The one-bedroom option is not available for every night of this stay. Choose two bedrooms or different dates.' : 'No lodge is available for the whole of that stay. Try the other lodge or different dates.', 409);
-    return { ...candidates[0], hash: quoteHash(candidates[0]) };
+    const discounted = applyPromotion(candidates[0], input, repo, today());
+    return { ...discounted, hash: quoteHash(discounted) };
   }
   async function reconcileOne(booking) {
     if (!booking.stripe_session_id || ['confirmed', 'expired', 'cancelled', 'blocked'].includes(booking.status)) return;
@@ -106,7 +108,8 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
     const acceptedPolicy = policySnapshot();
     if (input.policyHash !== acceptedPolicy.sha256) throw new BookingError('The booking terms have changed. Refresh the page and read them before continuing.', 409);
     if (!uuid(input.requestKey)) throw new BookingError('Please refresh the booking form and try again.');
-    const requestHash = digest(JSON.stringify({ selection, contact, details, termsVersion: input.termsVersion, policyHash: input.policyHash, expectedTotalPence: input.expectedTotalPence, quoteHash: input.quoteHash }));
+    const code = promoCode(input.promoCode);
+    const requestHash = digest(JSON.stringify({ selection, contact, details, ...(code ? { promoCode: code } : {}), termsVersion: input.termsVersion, policyHash: input.policyHash, expectedTotalPence: input.expectedTotalPence, quoteHash: input.quoteHash }));
     let booking = repo.byRequest(input.requestKey);
     if (booking) {
       if (booking.request_hash !== requestHash) throw new BookingError('Your selection has changed. Please start a new checkout.', 409);
@@ -118,15 +121,17 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
       }
       if (booking.status !== 'creating' || booking.expires_at <= now() + 1810) throw new BookingError('That checkout needs an owner check. Please contact us before starting another payment.', 409);
     } else {
-      const quote = findQuote(selection);
+      const quote = findQuote({ ...selection, promoCode: code, promoEmail: contact.email });
+      if (quote.totalPence > 0 && quote.totalPence < 30) throw new BookingError("The remaining balance is below Stripe’s minimum charge. Please contact Summit Club.");
       if (input.expectedTotalPence !== quote.totalPence || input.quoteHash !== quote.hash) throw new BookingError('The price or availability has changed. Refresh your quote before paying.', 409);
       const { hash, ...storedQuote } = quote;
       booking = repo.reserve({
         requestKey: input.requestKey, requestHash, quote: storedQuote,
-        data: { contact, details, selection, paymentMode: runtime.mode, termsVersion: POLICY_VERSION, termsAcceptedAt: now(), policySnapshot: acceptedPolicy, hamperInformation: selection.hamperId ? hamperInfo(selection.hamperId) : null },
-        now: now()
+        data: { contact, details, selection, paymentMethod: quote.totalPence === 0 ? 'complimentary' : 'stripe', paymentMode: runtime.mode, termsVersion: POLICY_VERSION, termsAcceptedAt: now(), policySnapshot: acceptedPolicy, hamperInformation: selection.hamperId ? hamperInfo(selection.hamperId) : null },
+        now: now(), complimentary: quote.totalPence === 0
       });
     }
+    if (booking.status === 'confirmed') return { url: statusUrl(booking.id) };
     try {
       const session = await stripe.create(booking, runtime.baseUrl, token(booking.id));
       if (session.metadata?.booking_id !== booking.id || typeof session.url !== 'string' || !session.url.startsWith('https://checkout.stripe.com/')) throw new Error('Invalid checkout response');
@@ -160,6 +165,9 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
       if (method !== 'GET' && method !== 'HEAD') origin(request);
       if (path.startsWith('/api/admin/')) {
         authenticate(request, runtime.adminToken);
+        if (path === '/api/admin/promotions' && method === 'GET') return json({ promotions: repo.promotions() });
+        if (path === '/api/admin/promotions' && method === 'POST') return json({ promotion: repo.createPromotion(await body(request), now(), today()) }, 201);
+        if (/^\/api\/admin\/promotions\/[0-9a-f-]+\/disable$/.test(path) && method === 'POST') { repo.disablePromotion(path.split('/')[4]); return json({ saved: true }); }
         if (path === '/api/admin/recovery' && method === 'GET') {
           if (!recovery) return json({ available: false, message: 'Cloudflare recovery bookmarks are available only on deployed SQLite Durable Objects.' });
           return json({ available: true, bookmark: await recovery(), recordedAt: new Date(clock()).toISOString(), retentionDays: 30 });
@@ -275,7 +283,7 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
           return { date: night, available: !closed && available.length > 0, availableLodges: closed ? [] : available.map(l => l.id), basePence: priced.length ? Math.min(...priced.map(l => pricing.nightlyRate(settings, night, l.id, overrides, bedrooms, one))) : null };
         }) });
       }
-      if (path === '/api/quote' && method === 'POST') return json({ quote: findQuote(await body(request)) });
+      if (path === '/api/quote' && method === 'POST') { limit(context.ip, 'quote', 60); return json({ quote: findQuote(await body(request)) }); }
       if (path === '/api/checkout' && method === 'POST') { limit(context.ip, 'checkout', 12); return json(await checkout(await body(request))); }
       if (path === '/api/booking-status' && method === 'GET') {
         const id = url.searchParams.get('id');

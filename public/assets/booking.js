@@ -6,6 +6,7 @@
   var bedroomChoiceEnabled = false;
   var dialog = document.getElementById('booking-dialog'), form = document.getElementById('booking-form');
   var get = function(id) { return document.getElementById(id); };
+  var appliedCode = '';
   var connected = false, mode = 'off', paymentsEnabled = false, quote = null, sequence = 0;
   var days = [], requestKey = null, lastSubmission = null, working = false;
   var currentDay = P.today(), first = settings.openingDate > currentDay ? settings.openingDate : currentDay;
@@ -22,6 +23,7 @@
   function selection() {
     return {
       lodgeId: get('booking-lodge').value,
+      promoCode: appliedCode, promoEmail: appliedCode ? get('booking-email').value.trim().toLowerCase() : '',
       checkIn: get('booking-in').value, checkOut: get('booking-out').value,
       adults: Number(get('booking-adults').value), children: Number(get('booking-children').value),
       bedrooms: bedroomCount(), sofaBed: get('booking-sofa').checked,
@@ -184,8 +186,8 @@
   function updatePay() {
     var button = get('booking-pay');
     button.disabled = !quote || !paymentsEnabled || working;
-    button.textContent = working ? 'Opening secure payment…' : !quote ? 'Choose your dates' : !paymentsEnabled ? 'Online booking opens soon' : mode === 'test' ? 'Continue to test payment · ' + P.money(quote.totalPence) : 'Continue to payment · ' + P.money(quote.totalPence);
-    get('booking-payment-note').textContent = !paymentsEnabled ? 'This is a booking preview. No payment will be taken.' : mode === 'test' ? 'Stripe test checkout. No real money will be charged.' : 'Full payment is taken securely by Stripe. Your booking is confirmed after successful payment.';
+    button.textContent = working ? (quote && quote.totalPence === 0 ? 'Confirming your stay…' : 'Opening secure payment…') : !quote ? 'Choose your dates' : !paymentsEnabled ? 'Online booking opens soon' : quote.totalPence === 0 ? 'Confirm complimentary stay' : mode === 'test' ? 'Continue to test payment · ' + P.money(quote.totalPence) : 'Continue to payment · ' + P.money(quote.totalPence);
+    get('booking-payment-note').textContent = !paymentsEnabled ? 'This is a booking preview. No payment will be taken.' : quote && quote.totalPence === 0 ? 'No card or payment is required. Confirming reserves your lodge and sends your booking confirmation.' : mode === 'test' ? 'Stripe test checkout. No real money will be charged.' : 'Full payment is taken securely by Stripe. Your booking is confirmed after successful payment.';
   }
   function renderQuote() {
     var area = get('booking-quote'); area.replaceChildren();
@@ -200,6 +202,7 @@
     if (quote.guestSupplementPence) row('Additional guests', quote.guestSupplementPence);
     if (quote.sofaBedPence) row('Sofa bed for children · per booking', quote.sofaBedPence);
     if (quote.hamperPence) row(quote.hamperName + ' × ' + quote.selection.hamperQuantity, quote.hamperPence);
+    if (quote.discountPence) row(quote.promotion.label + ' · ' + quote.promotion.percent + '% accommodation discount', -quote.discountPence);
     row('Total for your stay', quote.totalPence, true);
     var details = node('details'); details.appendChild(node('summary', 'View nightly prices'));
     quote.daily.forEach(function(day) { details.appendChild(node('p', day.date + ' · ' + P.money(day.totalPence))); });
@@ -210,11 +213,14 @@
   async function refreshQuote() {
     var run = ++sequence; quote = null; renderQuote(); message('');
     if (!get('booking-in').value || !get('booking-out').value) return;
+    if (get('booking-promo').value.trim().toUpperCase() !== appliedCode) { message('Apply or remove the promotional code before continuing.'); return; }
     try {
       var input = selection(); P.selection(settings, input, currentDay);
+      if (appliedCode && !connected) throw new Error('Connect to the booking website to apply a promotional code.');
       var result = connected ? (await api('/api/quote', input)).quote : P.quote(settings, input, { today: currentDay });
       if (run !== sequence) return;
       quote = result; renderQuote();
+      get('booking-promo-status').textContent = quote.promotion ? quote.promotion.label + ' applied · ' + quote.promotion.percent + '% off accommodation. Extras remain at full price.' : 'Discounts apply to accommodation and guest supplements. Breakfast and sofa-bed extras are charged normally.';
     } catch (error) { if (run === sequence) { quote = null; renderQuote(); message(error.message); } }
   }
   function changed() {
@@ -229,6 +235,13 @@
     if (id === 'booking-in' && get(id).value) month = get(id).value.slice(0, 7) + '-01';
     changed(); if (id === 'booking-lodge' || id === 'booking-in' || id === 'booking-bedrooms') loadCalendar();
   }); });
+  get('booking-promo-apply').addEventListener('click', function() {
+    appliedCode = get('booking-promo').value.trim().toUpperCase(); get('booking-promo').value = appliedCode;
+    get('booking-promo-remove').hidden = !appliedCode; changed();
+  });
+  get('booking-promo-remove').addEventListener('click', function() { get('booking-promo').value = ''; appliedCode = ''; this.hidden = true; changed(); });
+  get('booking-promo').addEventListener('input', function() { quote = null; sequence++; renderQuote(); get('booking-promo-status').textContent = 'Apply your code to update the total.'; });
+  get('booking-email').addEventListener('change', function() { if (appliedCode && appliedCode !== 'LOCALS') changed(); });
   get('booking-hamper-quantity').addEventListener('input', changed);
   form.addEventListener('input', function() { requestKey = null; lastSubmission = null; });
   form.addEventListener('change', function() { requestKey = null; lastSubmission = null; });

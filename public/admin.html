@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Summit Club · Owner</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/booking.css?v=20261112-3"><script defer src="assets/pricing.js?v=20261113-breakfast-3"></script><script defer src="assets/booking-details.js?v=20261112-3"></script><script defer src="assets/admin.js?v=20261113-breakfast-3"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Summit Club · Owner</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/booking.css?v=20261112-3"><script defer src="assets/pricing.js?v=20261113-breakfast-3"></script><script defer src="assets/booking-details.js?v=20261112-3"></script><script defer src="assets/admin.js?v=20261209-promo-1"></script></head>
 <body><main class="owner-page">
   <p class="label">Summit Club · Owner</p><h1>Your lodges, in one place.</h1>
   <p><a href="index.html">View website</a></p>
@@ -23,6 +23,19 @@
         <label class="owner-check"><input type="checkbox" id="owner-approved">I have reviewed the prices, guest rules, extras and policy links for accepting real bookings.</label>
         <button class="btn dark" type="submit">Save settings</button>
       </form>
+    </section>
+    <section class="owner-panel"><h2>Promotional codes &amp; complimentary stays</h2>
+      <p>LOCALS gives 10% off accommodation and guest supplements for stays checking out by 26 March 2027. Breakfast and sofa-bed extras are charged normally. Codes cannot be combined.</p>
+      <h3>Create a private free-stay invitation</h3>
+      <form id="owner-promotion"><div class="owner-grid">
+        <label>Invited guest’s email<input type="email" id="promo-email" maxlength="254" required autocomplete="off"></label>
+        <label>Maximum nights<input type="number" id="promo-nights" min="2" max="28" value="2" required></label>
+        <label>Must book by<input type="date" id="promo-book-by" value="2027-03-25" required></label>
+        <label>Must check out by<input type="date" id="promo-checkout-by" value="2027-03-26" required></label>
+      </div><p><button type="submit" class="btn dark">Create single-use code</button></p></form>
+      <p class="booking-help">100% off accommodation and guest supplements for the invited email and stay length. Extras are still payable. Keep the generated code private; it is shown only once. A confirmed invitation stays used if the booking is later cancelled.</p>
+      <div id="promo-created" hidden><label class="booking-field">Your new private code<input id="promo-created-code" readonly autocomplete="off"></label><p class="booking-help">Copy this code into your invitation. Ask the guest to enter the same email address when booking.</p></div>
+      <div id="owner-promotions" class="booking-help"></div>
     </section>
     <section class="owner-panel"><h2>Block dates</h2>
       <form id="owner-block"><div class="owner-grid">

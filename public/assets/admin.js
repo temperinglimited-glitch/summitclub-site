@@ -58,6 +58,8 @@
       tr.appendChild(guest);
       var detail = node('td', b.data.note || '');
       if (b.quote) {
+        if (b.quote.discountPence) detail.appendChild(node('small', b.quote.promotion.label + ' · discount ' + money(b.quote.discountPence)));
+        if (b.data.paymentMethod === 'complimentary') detail.appendChild(node('small', 'COMPLIMENTARY · no payment required'));
         detail.appendChild(node('span', b.quote.selection.adults + ' adults, ' + b.quote.selection.children + ' children'));
         detail.appendChild(node('small', b.quote.selection.bedrooms === 1 ? 'ONE BEDROOM · second bedroom closed · ' + b.quote.selection.bedroomOne : 'Two bedrooms · ' + b.quote.selection.bedroomOne + ' / ' + b.quote.selection.bedroomTwo));
         detail.appendChild(node('small', b.quote.selection.sofaBed === true || b.quote.sofaBedPence > 0 ? 'SOFA BED: prepare for children' : 'Sofa bed: not reserved'));
@@ -85,7 +87,7 @@
       if (['confirmed', 'blocked', 'expired'].includes(b.status)) {
         var button = node('button', b.status === 'blocked' ? 'Release block' : 'Cancel');
         button.type = 'button'; button.addEventListener('click', async function() {
-          var prompt = b.status === 'confirmed' ? 'Arrange any required refund in Stripe first. Confirm that any refund has been handled and release these dates?' : 'Release these dates?';
+          var prompt = b.status === 'confirmed' && b.data.paymentMethod === 'complimentary' ? 'Cancel this complimentary stay and release the dates? No payment was taken.' : b.status === 'confirmed' ? 'Arrange any required refund in Stripe first. Confirm that any refund has been handled and release these dates?' : 'Release these dates?';
           if (!window.confirm(prompt)) return;
           try { await api('bookings/' + b.id + '/cancel', 'POST', { refundAcknowledged: b.status === 'confirmed' }); await refresh(); status('Dates released.'); }
           catch (error) { status(error.message); }
@@ -152,8 +154,11 @@
     } catch (error) { if (run === calendarSequence) get('owner-calendar-note').textContent = error.message; }
   }
   async function refresh() {
-    var results = await Promise.all([api('settings'), api('bookings')]);
+    var results = await Promise.all([api('settings'), api('bookings'), api('promotions')]);
     settings = results[0].settings; version = results[0].version;
+    renderPromotions(results[2].promotions);
+    get('promo-nights').min = String(settings.minNights); get('promo-nights').max = String(settings.maxNights);
+    if (Number(get('promo-nights').value) < settings.minNights) get('promo-nights').value = String(settings.minNights);
     renderSettings(); renderBookings(results[1].bookings, results[1].outbox, results[1].overrides, results[1].oneBedroomRates);
     var health = results[1].emailHealth || {}, banner = get('owner-email-alert'); banner.hidden = !health.failed;
     banner.textContent = health.failed + ' email(s) have failed delivery attempts. Check Resend logs and the errors below, then use “Check payments & retry emails”. ' + health.pending + ' email(s) currently pending.';
@@ -161,12 +166,32 @@
     get('owner-content').hidden = false; get('owner-login').hidden = true;
     await loadPriceCalendar();
   }
+  function renderPromotions(promotions) {
+    var area = get('owner-promotions'); area.replaceChildren();
+    promotions.forEach(function(promo) {
+      var item = node('p', promo.label + ' · ' + promo.guest_email + ' · up to ' + promo.max_nights + ' nights · book by ' + promo.book_by + ' · check out by ' + promo.checkout_by + ' · ' + (promo.booking_id ? (promo.booking_status === 'confirmed' || promo.booking_status === 'cancelled' ? 'used' : 'held for checkout') : promo.active ? 'available' : 'disabled'));
+      if (promo.active && !promo.booking_id) {
+        var disable = node('button', 'Disable code'); disable.type = 'button'; disable.className = 'btn';
+        disable.addEventListener('click', async function() { try { await api('promotions/' + promo.id + '/disable', 'POST', {}); await refresh(); status('Invitation disabled.'); } catch (error) { status(error.message); } }); item.appendChild(disable);
+      }
+      area.appendChild(item);
+    });
+    if (!promotions.length) area.appendChild(node('p', 'No private invitations yet.'));
+  }
+  get('owner-promotion').addEventListener('submit', async function(event) {
+    event.preventDefault(); if (!this.reportValidity()) return;
+    var button = this.querySelector('button'); button.disabled = true;
+    try {
+      var result = await api('promotions', 'POST', { email: get('promo-email').value, maxNights: Number(get('promo-nights').value), bookBy: get('promo-book-by').value, checkoutBy: get('promo-checkout-by').value });
+      get('promo-created-code').value = result.promotion.code; get('promo-created').hidden = false; await refresh(); status('Private invitation created. Copy the code before leaving this page.');
+    } catch (error) { status(error.message); } finally { button.disabled = false; }
+  });
   get('owner-login').addEventListener('submit', async function(e) {
     e.preventDefault(); password = get('owner-password').value;
     try { await refresh(); get('owner-password').value = ''; status('Signed in.'); } catch (error) { password = ''; status(error.message); }
   });
   get('owner-signout').addEventListener('click', function() {
-    password = ''; settings = null; calendarSequence++; get('owner-content').hidden = true; get('owner-login').hidden = false; get('owner-bookings').replaceChildren(); get('owner-price-calendar').replaceChildren(); status('Signed out.');
+    password = ''; settings = null; calendarSequence++; get('promo-created-code').value = ''; get('promo-created').hidden = true; get('owner-promotions').replaceChildren(); get('owner-content').hidden = true; get('owner-login').hidden = false; get('owner-bookings').replaceChildren(); get('owner-price-calendar').replaceChildren(); status('Signed out.');
     if (accessLogin) location.assign('/cdn-cgi/access/logout');
   });
   ['owner-calendar-month', 'owner-calendar-lodge'].forEach(function(id) { get(id).addEventListener('change', loadPriceCalendar); });

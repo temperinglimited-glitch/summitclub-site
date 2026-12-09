@@ -1,21 +1,20 @@
 {
-  "prepared": "2026-11-16",
-  "type": "complete source upload",
-  "baseline_commit": "c9700033b2e8124c1a63c0431826464b50790d0a",
-  "confirmation_update_library_id": "libfile_263ca721f1708191bb00f3f2bb043d04",
-  "revised_photo_library_id": "libfile_8338d817cc8481919ec3686bb5cd9da9",
+  "prepared": "2026-12-09",
+  "source_baseline": "bb74cd4c83af9fad7cc18fd66414a11b6ad294f9",
+  "features": {
+    "LOCALS": {
+      "percent": 10,
+      "scope": "accommodation_and_guest_supplements",
+      "last_checkout": "2027-03-26"
+    },
+    "complimentary": "owner-created email-restricted single-use invitations with configurable nights/deadlines"
+  },
   "validation": {
-    "tests_passed": 80,
-    "tests_failed": 0,
-    "cloudflare_asset_build": "passed",
-    "deployed": false,
-    "provider_calls": "simulated only",
-    "latest_checks": {
-      "asset_checks_passed": 2,
-      "cloudflare_asset_build": "passed",
-      "pricing_cards_absent_from_source_public_and_private_builds": true,
-      "full_address_and_google_maps_link_in_source_and_both_builds": true
-    }
+    "tests_passed": 92,
+    "failed": 0,
+    "asset_build": "passed",
+    "browser": "LOCALS and owner-generated complimentary stay verified using synthetic data",
+    "deployed": false
   },
   "files": [
     {
@@ -34,14 +33,19 @@
       "sha256": "3fcb1b1a899e09dfa8e1df7de39b66c3eebc2d344e5ac0f1c2fea960bd0f9e1f"
     },
     {
+      "path": "PROMO_CODES_GUIDE.md",
+      "size": 5415,
+      "sha256": "4fc023ab3b4ab2af8d076901b879897c6d579bf8437cd3e2c9ee238136410f4d"
+    },
+    {
       "path": "README.md",
-      "size": 4526,
-      "sha256": "f9f0c3575260dd69dcc0e5649930f24923db374874b27fd34e077709570882ef"
+      "size": 818,
+      "sha256": "d3e97695c66a3a199b17f60858cb53fd559fc2b97e467e4ff85bc3b0517fa637"
     },
     {
       "path": "START_HERE_UPLOAD.txt",
-      "size": 4348,
-      "sha256": "e286568236e71c15d0afde4df058101209e45ea1b046b9d3c61606804f808108"
+      "size": 1734,
+      "sha256": "6ad5e12d2cdbe8992197e754621dc293616b58bd43c6d8fe0e7f36ec57573725"
     },
     {
       "path": "cloudflare/access.mjs",
@@ -100,13 +104,13 @@
     },
     {
       "path": "public/admin.html",
-      "size": 6733,
-      "sha256": "0b41d6d1f7be1373bea7f4479313c7f15d772ec21bea27e935b6939cacafafbf"
+      "size": 8296,
+      "sha256": "6aa23cfb48449458a552c7862358272a93e93aae3d7068be29be8d9d309e72f0"
     },
     {
       "path": "public/assets/admin.js",
-      "size": 18248,
-      "sha256": "3c7708ba982d6af5f8e74448b705911c867318509751a1f9a4cd3925bd056ae5"
+      "size": 20867,
+      "sha256": "e1f91cd558be33ea3ad02ea05a2bec7f5520eeea083451c9757588f46783c727"
     },
     {
       "path": "public/assets/booking-details.js",
@@ -120,8 +124,8 @@
     },
     {
       "path": "public/assets/booking.js",
-      "size": 19699,
-      "sha256": "e6ba3ff1f1acf9ac9a335c95a38306a190e02435d7622307eaf1b751de64c90b"
+      "size": 21518,
+      "sha256": "f9304ebe6484e606838549734b8274fcb0ae1e75ba600f6d960fd7a4980e9f67"
     },
     {
       "path": "public/assets/pricing.js",
@@ -140,8 +144,8 @@
     },
     {
       "path": "public/assets/status.js",
-      "size": 7207,
-      "sha256": "4e7e2dbb1bf17f01fd7764a6e7089d3d091ded3d8c6b3e220e04efa30f98056f"
+      "size": 7487,
+      "sha256": "de71e67ffebe682c46fe0ab18c00c6b74a8fa51f491653b6c18eb54f117efdb2"
     },
     {
       "path": "public/assets/stay-copy.js",
@@ -150,8 +154,8 @@
     },
     {
       "path": "public/booking-status.html",
-      "size": 1397,
-      "sha256": "e6747ae63f149f74e05bf5b0ffe062d5b23049e3cc443a01da6160fa33f1e557"
+      "size": 1403,
+      "sha256": "f5da79091cdcc71ae7490a9a422a2a46811070555897cf0bb7f3c0a5c11ca398"
     },
     {
       "path": "public/booking-terms.html",
@@ -325,8 +329,8 @@
     },
     {
       "path": "public/index.html",
-      "size": 45444,
-      "sha256": "24abaf2bf39e776b71b21671f5f92b71d1fdfece994838e095f982640bf538a2"
+      "size": 46135,
+      "sha256": "d571aba06f2f1f1f0395eb78fdd38f2c8a29e9ed52904123815e5142fd454ff7"
     },
     {
       "path": "public/privacy.html",
@@ -355,8 +359,8 @@
     },
     {
       "path": "server/app.mjs",
-      "size": 25458,
-      "sha256": "71ad1c28da9facab6220632a80eb5e50afd29dbfd9873d0d0f0d724daaf6359c"
+      "size": 26561,
+      "sha256": "ba171b2c8f57a0d43d9049f9ffd74f8f63be85e68a6c1a141e57bb9b0e58112c"
     },
     {
       "path": "server/backup.mjs",
@@ -365,8 +369,8 @@
     },
     {
       "path": "server/confirmation-email.mjs",
-      "size": 7836,
-      "sha256": "f41a65194a663330d3bde403a5b4c3989ebb266b4487491b92445586b9ced1dd"
+      "size": 8103,
+      "sha256": "1a29608023b5e0bd86991deef38b2250727b1be73f04fc3cabead3bac764e501"
     },
     {
       "path": "server/main.mjs",
@@ -379,14 +383,19 @@
       "sha256": "7cbb85fc11b8dadf7d88e8a6ef3f5bc5d531ed52760949a76af0e0483f074f0a"
     },
     {
+      "path": "server/promotions.mjs",
+      "size": 2371,
+      "sha256": "c74d5fb0ad6c54fe6cef8266412ab980d6447d5c768acbd2af44a94019f419b4"
+    },
+    {
       "path": "server/providers.mjs",
-      "size": 20348,
-      "sha256": "bba7e275140a317118a1749f885f53c565c1e80888037ec54e9157a036049d37"
+      "size": 20974,
+      "sha256": "173e9268d4682c5c7be8b7c9cc5d3795067ea8eb0b28b52ce0ae4fa44f829dee"
     },
     {
       "path": "server/repository-core.mjs",
-      "size": 16829,
-      "sha256": "ca03f45d7245c24b64d86bd0fac3a609668266f5c2afddc4d26ad1e3032fb991"
+      "size": 20121,
+      "sha256": "d71c4e3a6014879b6dab8c2e9aa21a8d5132150a749f19365cce9687d67ce3cc"
     },
     {
       "path": "server/repository.mjs",
@@ -449,10 +458,14 @@
       "sha256": "8b475b999c5a035aa4256b0e893d715d65388133cb9376f02b4d465c5d6155e2"
     },
     {
+      "path": "test/promotions.test.mjs",
+      "size": 11034,
+      "sha256": "e66d035309683074ec072676b781a0144b2aa2c70538586847c91f26e9dee6c8"
+    },
+    {
       "path": "wrangler.test.jsonc",
       "size": 862,
       "sha256": "57a4450c701f99c4174cb4de26612fe3a46ccd08bd7ca33eca901abaa3b5f8b4"
     }
-  ],
-  "latest_update": "Full footer address and Google Maps link added; directions-on-booking wording and seasonal pricing cards removed."
+  ]
 }
