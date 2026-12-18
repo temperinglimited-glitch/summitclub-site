@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Summit Club</title>
-<link rel="stylesheet" href="assets/booking.css">
+<link rel="stylesheet" href="assets/booking.css?v=20261112-3">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;400&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Montserrat:wght@500;600&amp;display=swap">
@@ -240,6 +240,24 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 @media (max-width:520px){.dp-day{min-height:48px}.dp-day span{font-size:10px}}
 
 .dp-day{background:#1A221A;color:#EEEBE3}.dp-day.in{background:#2C3A2C;border-color:#3A4A3A}.dp-day.end{background:#D2B78F;border-color:#D2B78F;color:#121812}.dp-day.end span{color:#3A3020}
+
+/* Location and arrival */
+.location{background:var(--pine)}
+.location-intro h2{font-size:clamp(40px,5.4vw,76px);margin-top:18px}
+.location-intro>p:last-child{max-width:44ch;color:var(--soft);font-size:19px;margin-top:24px}
+.location-map{width:100%;height:auto;margin-top:clamp(32px,5vw,56px)}
+.location .location-facts{margin:clamp(24px,4vw,44px) 0 32px;max-width:none}
+.location-facts div{text-align:left;padding-left:0;padding-right:18px}
+.location-facts b{font-size:clamp(25px,3vw,42px)}
+.location-facts span{margin-top:8px}
+.patio-view img{object-position:50% 55%;height:clamp(360px,62vw,860px)}
+.patio-view figcaption{text-align:left}
+.dgrid{grid-auto-rows:auto}
+.dgrid figure{display:block}
+.dgrid img{height:auto;aspect-ratio:3/4}
+.book-actions{display:block}
+@media (max-width:540px){.location .location-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 
 
@@ -247,9 +265,10 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <a href="#top" aria-label="Summit Club home"><img src="images/summit-club-logo.png" alt="Summit Club"></a>
     <ul>
-      <li><a href="#cabins">The cabins</a></li>
+      <li><a href="#location">Where we are</a></li>
       <li><a href="#hills">The hills</a></li>
-      <li><a href="#book">Rates</a></li>
+      <li><a href="#cabins">The cabins</a></li>
+      <li><a href="#book">Book</a></li>
     </ul>
     <button type="button" class="btn" data-open-dates="">Check dates</button>
   </div>
@@ -271,12 +290,58 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 <section class="intro" id="intro">
   <div class="wrap">
     <p class="label">Summit Club</p>
-    <p class="big">Two cabins in open fields between the Mournes and the Cooleys. Built for four, with the view in every window.</p>
+    <p class="big">Two cabins in open fields between the Mournes and the Cooleys. Built for four, with the hills right outside the door.</p>
     <div class="facts">
-      <div><b>2</b><span>cabins, set well apart</span></div>
+      <div><b>2</b><span>cabins</span></div>
       <div><b>4 + 1</b><span>sleeps four, plus a child</span></div>
       <div><b>2</b><span>en-suite bedrooms each</span></div>
       <div><b>2</b><span>mountain ranges in view</span></div>
+    </div>
+  </div>
+</section>
+
+<figure class="bleed patio-view">
+  <img src="images/map-mug-sofa.jpg" alt="Looking from the sofa through the patio doors to the boulder and hills outside" loading="lazy" decoding="async">
+  <figcaption class="wrap">The view from the patio doors</figcaption>
+</figure>
+
+<section class="location" id="location" aria-labelledby="location-heading">
+  <div class="wrap">
+    <div class="location-intro">
+      <p class="label">Where we are</p>
+      <h2 id="location-heading">Mountains all around.</h2>
+      <p>Clontafleece, between Warrenpoint and Burren in South Down. The Mournes to the east, Slieve Foy and the Cooleys across Carlingford Lough to the south, and Slieve Gullion to the west. Kilbroney Park is ten minutes down the road.</p>
+    </div>
+    <img class="location-map" src="images/clontafleece-map.png" width="1536" height="1024" alt="Illustrated map showing Summit Club near Burren, between the Mourne Mountains and the Cooleys across Carlingford Lough" loading="lazy" decoding="async">
+    <div class="facts location-facts">
+      <div><b>10 min</b><span>to Kilbroney Park and the Big Stone trail</span></div>
+      <div><b>2</b><span>mountain ranges around you</span></div>
+      <div><b>1 hour</b><span>from Belfast</span></div>
+      <div><b>1½ hours</b><span>from Dublin</span></div>
+    </div>
+    <a class="btn dark" href="https://www.google.com/maps/search/?api=1&amp;query=Summit%20Club%2C%2010C%20Clontafleece%20Road%2C%20Newry%20BT34%203QS" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+  </div>
+</section>
+
+<section id="hills">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="label">Proper adventures</p><h2>Then head for the hills.</h2></div>
+      <p>Granite tops in the high Mournes, forest trails in Kilbroney Park, the Big Stone on Slieve Martin, and Carlingford Lough with the Cooleys across the water.</p>
+    </div>
+    <figure class="adv"><img loading="lazy" decoding="async" src="images/rock-arms-raised.jpg" alt="A small figure on a rock with arms raised, backlit, facing the fields and hills" style="object-position:50% 60%"><figcaption>Out the door, onto the rock</figcaption></figure>
+    <div class="hills-grid">
+      <figure><img loading="lazy" decoding="async" src="images/mourne-reservoir.jpg" alt="Looking down a high valley to a reservoir, dark peaks on one side and the sea beyond"><figcaption>The high Mournes</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/heather-reservoir.jpg" alt="Heather in flower running down a valley to a dam, cloud lifting off the peaks"><figcaption>Into the heather</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/rock-group-sunset.jpg" alt="A group in silhouette on top of a big rock at last light, one with arms raised" style="object-position:50% 40%"><figcaption>Last light on the rock</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img loading="lazy" decoding="async" src="images/children-mourne-wall.jpg" alt="Three children sitting on a granite wall, the high Mournes behind"><figcaption>A rest on the granite</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/walker-granite-boulder.jpg" alt="A granite boulder among heather, with a pointed peak behind it" style="object-position:50% 50%"><figcaption>Under the peak</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img loading="lazy" decoding="async" src="images/living-room-night.jpg" alt="The living room at night, with the pendant lit above the sofa and the garden beyond the glass doors" style="object-position:50% 50%"><figcaption>Plan tomorrow</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/wellies-welcome.jpg" alt="A muddy welly by the HELLO mat at the cabin door" style="object-position:50% 60%"><figcaption>Back in, boots off</figcaption></figure>
     </div>
   </div>
 </section>
@@ -285,17 +350,13 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <div class="head">
       <div><p class="label">A proper base</p><h2>Space, not a squeeze.</h2></div>
-      <p>Two bedrooms, each with its own shower room, set apart from the living space. Big windows everywhere, so the hills come inside.</p>
+      <p>Two bedrooms, each with its own shower room, set apart from the living space. A wall of glass in the living room, so the hills come inside.</p>
     </div>
-    <figure class="cabin"><img src="images/living-room-hills.jpg" alt="Living room with a green sofa and woven pendant light, a tall glass door onto green hills" style="object-position:57% 50%"></figure>
-    <div class="base">
-      <figure><img src="images/dining-table-view.jpg" alt="Oak table with two mugs, the sofa and a tall window onto a green hill" style="object-position:50% 55%"><figcaption>Supper with a view</figcaption></figure>
-      <figure><img src="images/king-bedroom.jpg" alt="Bedroom one made up as a king, white striped linen against the slatted headboard" style="object-position:100% 50%"><figcaption>Bedroom one, as a king</figcaption></figure>
-      <figure><img src="images/twin-bedroom.jpg" alt="The same bedroom made up as two single beds, a green throw across one" style="object-position:100% 50%"><figcaption>Or as two singles</figcaption></figure>
-      <figure class="wide"><img src="images/second-bedroom.jpg" alt="Bedroom two with the lit headboard and a green wool throw" style="object-position:50% 55%"><figcaption>Bedroom two, lights on</figcaption></figure>
-      <figure><img src="images/kitchen-dining.jpg" alt="Kitchen and oak dining table beside a glass door onto the field" style="object-position:68% 50%"><figcaption>A proper kitchen</figcaption></figure>
-      <figure><img src="images/sofa-kitchen.jpg" alt="The green sofa with the kitchen and table behind" style="object-position:45% 60%"><figcaption>Room to spread out</figcaption></figure>
-      <figure class="wide"><img src="images/living-room-night.jpg" alt="The living room at night: woven pendant lit, sofa, glass doors onto the dark garden" style="object-position:50% 50%"><figcaption>Evenings in</figcaption></figure>
+    <figure class="cabin"><img loading="lazy" decoding="async" src="images/living-room-hills.jpg?v=20261116" alt="Living room with a green sofa and woven pendant light, a tall glass door onto green hills" style="object-position:57% 50%"></figure>
+    <div class="gallery">
+      <figure><img loading="lazy" decoding="async" src="images/dining-table-view.jpg" alt="An oak table beside the large living room window" style="object-position:50% 55%"><figcaption>Supper with a view</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/king-bedroom.jpg" alt="Bedroom one made up as a king, white striped linen against the slatted headboard" style="object-position:100% 50%"><figcaption>Bedroom one, as a king or two singles</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/second-bedroom.jpg" alt="The second bedroom with a lit headboard, linen and towels" style="object-position:50% 55%"><figcaption>Bedroom two, lights on</figcaption></figure>
     </div>
   </div>
 </section>
@@ -304,66 +365,38 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <div class="head">
       <div><p class="label">The detail</p><h2>Hotel-grade, down to the taps.</h2></div>
-      <p>Beds dressed in crisp hotel linen over Respa mattresses, a Mourne Textiles throw folded at the foot. Brass rain showers set into deep green tile. Acoustic panelling to quieten the evening. Each detail chosen for the moment you come in off the hill.</p>
+      <p>Hotel linen over Respa mattresses. Brass rain showers set into green tile. Acoustic panelling to quieten the evening.</p>
     </div>
     <div class="dgrid">
-      <figure class="tall"><img src="images/brass-rain-shower.jpg" alt="Brass rain shower head on green vertical tile" style="object-position:50% 40%"><figcaption>A power shower in each shower room</figcaption></figure>
-      <figure><img src="images/white-pillows.jpg" alt="Crisp white pillows against the slatted headboard, the window above" style="object-position:50% 55%"><figcaption>Respa mattresses, hotel linen</figcaption></figure>
-      <figure><img src="images/bathroom-mirror.jpg" alt="Lit mirror, brass tap and green tile in the shower room" style="object-position:50% 45%"><figcaption>Lit mirrors, green tile</figcaption></figure>
-      <figure><img src="images/brass-hand-shower.jpg" alt="Brass hand shower on green tile" style="object-position:50% 50%"><figcaption>A hand shower too</figcaption></figure>
-      <figure class="wide"><img src="images/towels-green-throw.jpg" alt="Folded towels on the bed beside a green Mourne Textiles throw" style="object-position:50% 60%"><figcaption>Mourne Textiles throws</figcaption></figure>
-      <figure><img src="images/rattan-pendant.jpg" alt="Woven rattan pendant light, the kitchen and window behind" style="object-position:50% 30%"><figcaption>Woven pendant, warm light</figcaption></figure>
-      <figure><img src="images/coffee-machine.jpg" alt="Coffee pouring into a black mug from the pod machine" style="object-position:50% 55%"><figcaption>Coffee on</figcaption></figure>
-      <figure><img src="images/brass-towel-rail.jpg" alt="Brass towel rail on green tile in the shower room" style="object-position:50% 40%"><figcaption>Brass towel rails</figcaption></figure>
-      <figure class="wide"><img src="images/slatted-hidden-door.jpg" alt="A wall of dark acoustic slats with a built-in shelf and a hidden door" style="object-position:50% 45%"><figcaption>Acoustic panelling</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/brass-rain-shower.jpg" alt="Brass rain shower head on green vertical tile"><figcaption>A power shower in each shower room</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/white-pillows.jpg" alt="Crisp white pillows against a slatted headboard"><figcaption>Respa mattresses, hotel linen</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/bathroom-mirror.jpg" alt="Lit mirror, brass tap and green tile in the shower room"><figcaption>Lit mirrors, green tile</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="images/slatted-hidden-door.jpg" alt="Dark acoustic slats with a built-in shelf and hidden door"><figcaption>Acoustic panelling</figcaption></figure>
     </div>
     <div class="dlist">
       <p class="label">What family and group cabins usually go without</p>
-        <ul class="details">
-          <li>Hotel-grade Respa mattresses on zip-and-lock beds: a king-size or two singles in each bedroom</li>
-          <li>Hotel-grade linen, and Mourne Textiles throws</li>
-          <li>A full kitchen: oven and hob, dishwasher, fridge, pod coffee machine and toaster</li>
-          <li>A power shower in each shower room</li>
-          <li>Acoustic panelling, which softens the sound inside</li>
-          <li>Sofa bed for children, <span id="page-sofa-list-price">£30</span> per booking; reserve in advance</li>
-        </ul>
+      <ul class="details">
+        <li>Two proper bedrooms, no bunks, each with its own shower room</li>
+        <li>Respa mattresses and hotel-grade linen</li>
+        <li>Power showers, a hand shower and brass towel rails</li>
+        <li>A full kitchen, with a pod coffee machine</li>
+        <li>Acoustic panelling, so the evenings stay quiet</li>
+        <li>A sofa bed for a child, <span id="page-sofa-list-price">£30</span> a booking, reserved in advance</li>
+      </ul>
     </div>
   </div>
 </section>
 
 <figure class="bleed">
-  <img src="images/mourne-wall.jpg" alt="The Mourne Wall running straight up the hillside beside a gravel path, blue sky and cloud" style="object-position:50% 62%">
+  <img loading="lazy" decoding="async" src="images/mourne-wall.jpg" alt="The Mourne Wall running straight up the hillside beside a gravel path, blue sky and cloud" style="object-position:50% 62%">
   <figcaption class="wrap">The Mourne Wall</figcaption>
 </figure>
-
-<section id="hills">
-  <div class="wrap">
-    <div class="head">
-      <div><p class="label">Proper adventures</p><h2>Then head for the hills.</h2></div>
-      <p>Granite tops in the high Mournes, forest trails in Kilbroney Park, the Big Stone on Slieve Martin, and Carlingford Lough with the Cooleys across the water.</p>
-    </div>
-    <figure class="adv"><img src="images/rock-arms-raised.jpg" alt="A small figure on a rock with arms raised, backlit, facing the fields and hills" style="object-position:50% 60%"><figcaption>Out the door, onto the rock</figcaption></figure>
-    <div class="hills-grid">
-      <figure><img src="images/mourne-reservoir.jpg" alt="Looking down a high valley to a reservoir, dark peaks on one side and the sea beyond"><figcaption>The high Mournes</figcaption></figure>
-      <figure><img src="images/heather-reservoir.jpg" alt="Heather in flower running down a valley to a dam, cloud lifting off the peaks"><figcaption>Into the heather</figcaption></figure>
-      <figure><img src="images/rock-group-sunset.jpg" alt="A group in silhouette on top of a big rock at last light, one with arms raised" style="object-position:50% 40%"><figcaption>Last light on the rock</figcaption></figure>
-    </div>
-    <div class="pair">
-      <figure><img src="images/children-mourne-wall.jpg" alt="Three children sitting on a granite wall, the high Mournes behind"><figcaption>A rest on the granite</figcaption></figure>
-      <figure><img src="images/walker-granite-boulder.jpg" alt="A walker sitting on top of a granite boulder, a pointed peak and heather behind" style="object-position:50% 50%"><figcaption>Under the peak</figcaption></figure>
-    </div>
-    <div class="pair">
-      <figure><img src="images/map-mug-sofa.jpg" alt="A mug and a map on the sofa, the patio doors and the big rock beyond" style="object-position:50% 55%"><figcaption>Plan tomorrow</figcaption></figure>
-      <figure><img src="images/wellies-welcome.jpg" alt="A muddy welly by the HELLO mat at the cabin door" style="object-position:50% 60%"><figcaption>Back in, boots off</figcaption></figure>
-    </div>
-  </div>
-</section>
 
 <section class="legend" id="legend">
   <div class="wrap">
     <p class="label">Roscaire and Finn</p>
-    <blockquote>Finn, the giant of summer, hurled a boulder from Slieve Foy at Roscaire, the giant of winter, and buried him on Slieve Martin. The stone is still there. Our lodges carry their names: Lodge 1 is Roscaire, and Lodge 2 is Finn.</blockquote>
-    <img src="images/big-stone-lough.jpg" alt="Someone standing on top of the Big Stone above Carlingford Lough">
+    <blockquote>Finn, the giant of summer, hurled a boulder from Slieve Foy at Roscaire, the giant of winter, and buried him on Slieve Martin. The stone is still there. Our cabins carry their names.</blockquote>
+    <img loading="lazy" decoding="async" src="images/big-stone-lough.jpg" alt="Someone standing on top of the Big Stone above Carlingford Lough">
     <p class="small">The Cloughmore, or Big Stone, above Rostrevor. Legend from <a href="https://en.wikipedia.org/wiki/Slieve_Foy" target="_blank" rel="noopener">Slieve Foy, Wikipedia</a>.</p>
   </div>
 </section>
@@ -382,27 +415,18 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 </section>
 
 <figure class="bleed">
-  <img src="images/cabin-night-banks.jpg" alt="A Summit Club cabin lit from inside at night, grassy banks either side and a few stars overhead" style="object-position:50% 55%">
+  <img loading="lazy" decoding="async" src="images/cabin-night-banks.jpg" alt="A Summit Club cabin lit from inside at night, grassy banks either side and a few stars overhead" style="object-position:50% 55%">
   <figcaption><div class="in">Lights on. The kettle's on too.</div></figcaption>
 </figure>
 
 <section class="book" id="book">
   <div class="wrap">
     <div class="head">
-      <div><p class="label">Rates</p><h2>Best rates, booked direct.</h2></div>
-      <p id="page-rate-description">Starting nightly rates for two guests. Choose your dates, party size and extras for a full quote. Cleaning included.</p>
+      <div><p class="label">Book</p><h2>Best rates, booked direct.</h2></div>
+      <p id="page-rate-description">Choose your dates, party size and extras for a full quote. Cleaning included.</p>
     </div>
-    <div class="rates">
-      <div class="rate"><p class="when">Winter</p><b data-base-rate="winterPence">£250</b><span>per night</span></div>
-      <div class="rate"><p class="when">Most of the year</p><b data-base-rate="standardPence">£360</b><span>per night</span></div>
-      <div class="rate"><p class="when">Summer and school holidays</p><b data-base-rate="peakPence">£420</b><span>per night</span></div>
-    </div>
-    <p class="booking-draft-rates" id="page-pricing-note">Draft prices for review. Guest supplements and hamper prices are illustrative.</p>
     <div class="book-actions">
-      <div><h3>Stays from December</h3><p>Explore your stay from December. Choose a lodge, dates and guest numbers, then add the little extras.</p><p style="margin-top:20px"><button type="button" class="btn dark" data-open-dates="">Check dates</button></p></div>
-      <div><h3>Join the club</h3><p>First pick of the opening dates, before they go anywhere else. We only email when there's something worth saying.</p>
-        <form class="signup" id="signup"><label for="email" style="position:absolute;left:-9999px">Email address</label><input id="email" type="email" required="" placeholder="Your email address" autocomplete="email"><button class="btn dark" type="submit">Join the club</button></form>
-        <p class="ok" id="ok" hidden="">Thanks. Your email app should open with the message ready to send.</p></div>
+      <div><h3>Booking dates</h3><p style="margin-top:20px"><button type="button" class="btn dark" data-open-dates="">Check dates</button></p></div>
     </div>
   </div>
 </section>
@@ -411,12 +435,11 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <p class="label">Before you book</p>
     <div class="faq">
-      <details open=""><summary>How many people can stay?</summary><p>Up to four adults per cabin; children cannot be added to a four-adult booking. Families of two adults and three children can stay using the sofa bed. The sofa bed is for children only and must be reserved in advance for <span id="page-sofa-price">£30</span> per booking, plus any additional guest charges shown in your quote. Book both cabins for bigger groups.</p></details>
+      <details><summary>How many people can stay?</summary><p>Up to four adults per cabin; children cannot be added to a four-adult booking. Families of two adults and three children can stay using the sofa bed. The sofa bed is for children only and must be reserved in advance for <span id="page-sofa-price">£30</span> per booking, plus any additional guest charges shown in your quote. Book both cabins for bigger groups.</p></details>
       <details id="booking-one-bedroom-faq" hidden><summary>Can we book just one bedroom?</summary><p>On selected low-season dates, up to two guests can book the lodge with one bedroom. You still have the kitchen, living area and bathroom to yourselves; the second bedroom remains closed.</p></details>
       <details><summary>Check-in and check-out?</summary><p>Check-in from 3pm, check-out by 11am.</p></details>
-      <details><summary>Can we bring the dog?</summary><p>No dogs, so the linen and the Mourne Textiles throws stay fresh for every guest, including those with allergies. Assistance dogs are always welcome.</p></details>
-      <details><summary>Is there a cleaning fee?</summary><p>No. Cleaning is included in the price.</p></details>
-      <details><summary>What if we need to cancel?</summary><p>Full refund if you cancel 30 days or more before arrival. Half refunded between 30 and 7 days. Within 7 days, no refund, though we'll refund what we can if we re-let the dates. We recommend travel insurance.</p></details>
+      <details><summary>Can we bring the dog?</summary><p>No dogs, so the linen stays fresh for every guest, including those with allergies. Assistance dogs are always welcome.</p></details>
+      <details><summary>What if we need to cancel?</summary><p>Cancel 30 or more days before arrival: full refund. At 7–29 days: 50% refund. At 0–6 days or for a no-show: no scheduled refund. Any amount we retain is limited to reasonable loss, allowing for savings and re-letting. We recommend travel insurance.</p></details>
       <details><summary>Is there a minimum stay?</summary><p id="page-minimum-stay">Two nights.</p></details>
       <details><summary>Is it open all year?</summary><p>Yes. Winter is quieter on the hills.</p></details>
     </div>
@@ -444,9 +467,10 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
         <div class="booking-fields">
           <label class="booking-field">Arrival<input type="date" id="booking-in" name="checkIn" required></label>
           <label class="booking-field">Departure<input type="date" id="booking-out" name="checkOut" required></label>
-          <label class="booking-field">Adults<select id="booking-adults" name="adults"><option value="1">1 adult</option><option value="2" selected>2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option></select></label>
-          <label class="booking-field">Children<select id="booking-children" name="children"><option value="0">No children</option><option value="1">1 child</option><option value="2">2 children</option><option value="3">3 children</option></select></label>
+          <label class="booking-field">Adults · 18+<select id="booking-adults" name="adults"><option value="1">1 adult</option><option value="2" selected>2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option></select></label>
+          <label class="booking-field">Children · under 18<select id="booking-children" name="children"><option value="0">No children</option><option value="1">1 child</option><option value="2">2 children</option><option value="3">3 children</option></select></label>
         </div>
+        <div id="booking-child-ages" class="booking-fields"></div>
         <p class="booking-help" id="booking-capacity-help">Four guests per lodge. Two adults and three children can stay with the sofa bed reserved. Four adults cannot be combined with children.</p>
       </fieldset>
       <fieldset><legend>Make yourselves at home</legend>
@@ -459,19 +483,37 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
           <p class="booking-help" id="booking-sofa-help">Please select this in advance if your children will use the sofa bed.</p>
         </div>
         <div class="booking-hamper">
-          <div><p class="label">A slow morning</p><h3>Breakfast, waiting for you.</h3><p>Add an optional breakfast hamper to your stay.</p></div>
+          <div><p class="label">A slow morning</p><h3>Breakfast, waiting for you.</h3><p>Ingredients for one generous breakfast, ready to cook in your lodge. Chilled items are placed in the fridge before arrival.</p></div>
           <label class="booking-field">Hamper<select id="booking-hamper" name="hamperId"><option value="">No breakfast hamper</option></select></label>
-          <label class="booking-field">Number of hampers<input type="number" min="1" max="28" value="1" id="booking-hamper-quantity" name="hamperQuantity" disabled></label>
+          <p class="booking-help" id="booking-hamper-notice">Breakfast hampers require at least 48 hours’ notice before your 3pm check-in.</p>
+          <label class="booking-field">Number of hampers · charged per hamper<input type="number" min="1" max="28" value="1" id="booking-hamper-quantity" name="hamperQuantity" disabled></label>
+          <div id="booking-hamper-info" class="booking-help" hidden></div>
         </div>
       </fieldset>
+      <div class="booking-promotion">
+        <label class="booking-field">Promotional code <span class="booking-optional">(optional)</span><input id="booking-promo" name="promoCode" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="booking-promo-status"></label>
+        <p><button type="button" class="btn" id="booking-promo-apply">Apply code</button> <button type="button" class="btn" id="booking-promo-remove" hidden>Remove code</button></p>
+        <p class="booking-help" id="booking-promo-status" role="status">Discounts apply to accommodation and guest supplements. Your quote shows what is included and any extras or contributions to pay.</p>
+      </div>
       <div id="booking-quote" class="booking-quote" aria-live="polite"><p>Choose your dates to see the total for your stay.</p></div>
       <fieldset><legend>Your details</legend>
         <label class="booking-field">Full name<input id="booking-name" name="name" autocomplete="name" maxlength="100" required></label>
         <div class="booking-fields">
           <label class="booking-field">Email<input type="email" id="booking-email" name="email" autocomplete="email" maxlength="254" required></label>
-          <label class="booking-field">Phone <span class="booking-optional">(optional)</span><input type="tel" id="booking-phone" name="phone" autocomplete="tel" maxlength="40"></label>
+          <label class="booking-field">Phone · include country code<input type="tel" id="booking-phone" name="phone" autocomplete="tel" maxlength="40" required></label>
         </div>
+        <label class="booking-field">Address line one<input id="booking-address-line1" autocomplete="address-line1" maxlength="120" required></label>
+        <label class="booking-field">Address line two <span class="booking-optional">(optional)</span><input id="booking-address-line2" autocomplete="address-line2" maxlength="120"></label>
+        <div class="booking-fields">
+          <label class="booking-field">Town / city<input id="booking-city" autocomplete="address-level2" maxlength="80" required></label>
+          <label class="booking-field">Postcode / ZIP / Eircode<input id="booking-postcode" autocomplete="postal-code" maxlength="20"><span class="booking-help">Eircode optional for Ireland.</span></label>
+        </div>
+        <label class="booking-field">Country<select id="booking-country" autocomplete="country" required></select></label>
+        <label class="booking-field">Special requests <span class="booking-optional">(optional)</span><textarea id="booking-requests" maxlength="500" rows="3" aria-describedby="booking-requests-help"></textarea><span class="booking-help" id="booking-requests-help">Requests are subject to written agreement. Please contact us separately about allergies or access needs; do not enter medical information here.</span></label>
+        <p class="booking-help">After booking, a private registration link lets you add the required details for guests aged 16 or over.</p>
+        <label class="booking-consent"><input type="checkbox" id="booking-lead-age" required><span>I am at least 18, will stay at the lodge and am booking for the party shown above.</span></label>
       </fieldset>
+      <p class="booking-help" id="booking-cancellation">Full payment on booking. Read the cancellation policy before paying.</p>
       <label class="booking-consent"><input type="checkbox" id="booking-terms" required><span>I agree to the <a id="booking-terms-link" href="#" target="_blank" rel="noopener">booking terms</a> and have read the <a id="booking-privacy-link" href="#" target="_blank" rel="noopener">privacy notice</a>.</span></label>
       <p id="booking-error" class="booking-error" role="alert" hidden></p>
       <button class="btn dark booking-pay" type="submit" id="booking-pay" disabled>Choose your dates</button>
@@ -485,21 +527,21 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <svg class="ridge" aria-hidden="true" viewBox="0 0 384 60" preserveAspectRatio="none"><path d="M0,45 L8,47 L16,48 L24,49 L32,50 L40,51 L48,52 L56,52 L64,54 L72,54 L80,55 L96,52 L104,53 L112,55 L120,56 L128,57 L136,56 L144,55 L152,47 L160,40 L168,37 L176,35 L184,33 L192,30 L200,26 L208,21 L216,16 L224,10 L232,5 L240,5 L248,7 L256,9 L264,13 L272,18 L280,23 L288,28 L296,30 L304,32 L312,34 L320,37 L328,41 L336,48 L344,54 L352,54 L360,53 L368,52 L376,51 L384,50" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
     <div class="row">
-      <div style="display:flex;flex-direction:column;gap:14px"><img src="images/summit-club-logo.png" alt="Summit Club"><span>Clontafleece, County Down. Directions sent when you book.</span></div>
+      <div style="display:flex;flex-direction:column;gap:14px"><img src="images/summit-club-logo.png" alt="Summit Club"><address style="font-style:normal">10C Clontafleece Road<br>Burren, near Warrenpoint<br>Newry, County Down, BT34 3QS<br>Northern Ireland</address><a href="https://www.google.com/maps/search/?api=1&amp;query=Summit%20Club%2C%2010C%20Clontafleece%20Road%2C%20Newry%20BT34%203QS" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div>
       <dl>
         <div><dt>Belfast</dt><dd>Within an hour</dd></div>
         <div><dt>Dublin</dt><dd>About an hour and a half</dd></div>
         <div><dt>Email</dt><dd><a href="mailto:hello@summitclub.co">hello@summitclub.co</a></dd></div>
       </dl>
     </div>
-    <div class="legal"><a data-policy="privacy" href="https://claude.ai/artifact/GtF9st82U5NJbu3KEPhbeo" target="_blank" rel="noopener">Privacy notice</a><a data-policy="terms" href="https://claude.ai/artifact/XKiY5cFXe3K2sqZ8JmtVn1" target="_blank" rel="noopener">Booking terms</a><button type="button" data-open-cookies="">Cookies</button><span>© Tempering NI Ltd, trading as Summit Club</span></div>
+    <div class="legal"><a data-policy="privacy" href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a><a data-policy="terms" href="/booking-terms.html" target="_blank" rel="noopener">Booking terms</a><button type="button" data-open-cookies="">Cookies</button><span>© Tempering NI Ltd, trading as Summit Club</span></div>
   </div>
 </footer>
 <dialog class="cookies" id="cookies" aria-labelledby="ck-h">
   <h2 id="ck-h" style="font-size:24px;margin:0 0 14px">Cookies</h2>
-  <p>This website doesn't use advertising or analytics cookies, and we don't track you.</p>
+  <p>We do not add advertising or analytics cookies. The booking service uses necessary sign-in and security storage.</p>
   <p>The fonts load from Google Fonts, so your browser connects to Google to fetch them. Google's privacy policy covers that connection.</p>
-  <p>When our booking system goes live on this page, it may set cookies it needs to take a booking. We'll update this notice and ask you first if anything optional is added.</p>
+  <p>Secure booking and registration access is kept in your browser’s session storage. Stripe may use necessary cookies on checkout. We will ask separately before adding optional tracking.</p>
   <button type="button" class="btn dark" data-close-cookies="">Close</button>
 </dialog>
 
@@ -508,14 +550,14 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   var nav=document.getElementById('nav'),hero=document.getElementById('top');
   function onScroll(){nav.classList.toggle('solid',hero.getBoundingClientRect().bottom<80);}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
-  document.getElementById('signup').addEventListener('submit',function(e){e.preventDefault();var em=this.querySelector('input[type=email]').value;window.location.href='mailto:hello@summitclub.co?subject='+encodeURIComponent('Join the club')+'&body='+encodeURIComponent('Please add '+em+' to the Summit Club list.');document.getElementById('ok').hidden=false;});
   var hs=document.querySelectorAll('.hero .hs'),hi=0;if(hs.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(function(){hs[hi].classList.remove('on');hi=(hi+1)%hs.length;hs[hi].classList.add('on');},6000);}
   var ck=document.getElementById('cookies');document.querySelector('[data-open-cookies]').addEventListener('click',function(){if(ck.showModal)ck.showModal();else ck.setAttribute('open','');});document.querySelector('[data-close-cookies]').addEventListener('click',function(){ck.close();});ck.addEventListener('click',function(e){if(e.target===ck)ck.close();});
 })();
 </script>
 
-<script>window.SUMMIT_BOOKING_DEFAULTS={"brand":"Summit Club","currency":"gbp","pricesApproved":false,"bookingRulesVersion":2,"openingDate":"2026-12-01","horizonDays":540,"minNights":2,"maxNights":28,"baseGuests":2,"winterPence":25000,"standardPence":36000,"peakPence":42000,"weekendSupplementPence":0,"extraGuestPerNightPence":2500,"sofaBedPerStayPence":3000,"termsVersion":"draft-2026-11-09","lodges":[{"id":"lodge-one","name":"Lodge 1 — Roscaire"},{"id":"lodge-two","name":"Lodge 2 — Finn"}],"hampers":[{"id":"breakfast-two","name":"Breakfast hamper for two","pricePence":3500},{"id":"breakfast-family","name":"Family breakfast hamper","pricePence":5500}],"peakRanges":[{"from":"2027-02-11","to":"2027-02-15"},{"from":"2027-03-25","to":"2027-04-05"}],"termsUrl":"https://claude.ai/artifact/XKiY5cFXe3K2sqZ8JmtVn1","privacyUrl":"https://claude.ai/artifact/GtF9st82U5NJbu3KEPhbeo"};</script>
-<script src="assets/pricing.js" defer></script>
-<script src="assets/booking.js" defer></script>
+<script>window.SUMMIT_BOOKING_DEFAULTS={"brand":"Summit Club","currency":"gbp","pricesApproved":false,"bookingRulesVersion":2,"hamperVersion":2,"openingDate":"2026-12-01","horizonDays":540,"minNights":2,"maxNights":28,"baseGuests":2,"winterPence":25000,"standardPence":36000,"peakPence":42000,"weekendSupplementPence":0,"extraGuestPerNightPence":2500,"sofaBedPerStayPence":3000,"termsVersion":"2026-11-13-draft-3","lodges":[{"id":"lodge-one","name":"Lodge 1 — Roscaire"},{"id":"lodge-two","name":"Lodge 2 — Finn"}],"hampers":[{"id":"breakfast-two","name":"Small breakfast hamper · for two","pricePence":3000},{"id":"breakfast-family","name":"Large breakfast hamper · for four","pricePence":4500}],"peakRanges":[{"from":"2027-02-11","to":"2027-02-15"},{"from":"2027-03-25","to":"2027-04-05"}],"termsUrl":"/booking-terms.html","privacyUrl":"/privacy.html"};</script>
+<script src="assets/pricing.js?v=20261113-breakfast-3" defer></script>
+<script src="assets/booking-details.js?v=20261112-3" defer></script>
+<script src="assets/booking.js?v=20261218-private-stays" defer></script>
 </body></html>
 
