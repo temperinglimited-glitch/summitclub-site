@@ -5,6 +5,7 @@ import details from '../public/assets/booking-details.js';
 import pricing from '../public/assets/pricing.js';
 import { EmailGateway, StripeGateway, bookingEmailContent } from '../server/providers.mjs';
 import { policySnapshot, POLICY_VERSION } from '../server/policies.mjs';
+import business from '../config/business.json' with { type: 'json' };
 import { CoreRepository } from '../server/repository-core.mjs';
 import { fixture, selection, guestFields, seed } from './helpers.mjs';
 
@@ -160,6 +161,9 @@ test('email diagnostics contain safe categories and the owner sees failed/pendin
   assert.ok(!JSON.stringify(f.repo.outbox()).includes('PRIVATE PROVIDER BODY'));
 });
 test('incomplete business/legal review blocks live checkout but leaves sandbox testing available', async t => {
+  const reviewed = business.reviewedForLiveBookings;
+  business.reviewedForLiveBookings = false;
+  t.after(() => { business.reviewedForLiveBookings = reviewed; });
   const f = fixture(t, { mode: 'live' }); f.repo.saveSettings({ ...f.repo.settings(), pricesApproved: true });
   assert.equal((await f.call('/api/checkout', { method: 'POST', value: checkoutValue(f) })).status, 503);
   assert.equal(f.stripe.creates, 0); assert.equal(f.repo.list().length, 0);

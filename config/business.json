@@ -7,7 +7,7 @@
   "vatNumber": "478976016",
   "contactEmail": "bookings@summitclub.co",
   "contactPhone": "+353 85 712 6407",
-  "reviewedForLiveBookings": false,
+  "reviewedForLiveBookings": true,
   "hamperInformation": {
     "breakfast-two": {
       "description": "Ingredients for one generous breakfast for two, ready to cook in your lodge. Stocked before arrival, with chilled items placed in the fridge. Charged per hamper, not per person or per night.",

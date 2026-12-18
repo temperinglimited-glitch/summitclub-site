@@ -6,10 +6,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifyAccess } from '../cloudflare/access.mjs';
-import { privateRuntime } from '../cloudflare/runtime.mjs';
-import { createPrivateGateway } from '../cloudflare/gateway.mjs';
+import { privateRuntime, liveRuntime } from '../cloudflare/runtime.mjs';
+import { createPrivateGateway, createLiveGateway } from '../cloudflare/gateway.mjs';
 import { createBookingStore } from '../cloudflare/store.mjs';
-import { FakeStripe, selection, guestFields } from './helpers.mjs';
+import { FakeStripe, seed, selection, guestFields } from './helpers.mjs';
 
 const owner = 'summit.club.ni@gmail.com';
 const env = extra => ({ BASE_URL: 'https://test.summitclub.co', PAYMENTS_MODE: 'off', EMAIL_DELIVERY: 'off', OWNER_EMAIL: owner, TESTER_EMAILS: owner, ADMIN_TOKEN: 'owner-secret-'.repeat(4), RECEIPT_SECRET: 'receipt-secret-'.repeat(4), ...extra });
@@ -176,4 +176,82 @@ test('Cloudflare build separates the public brochure from private booking and ad
   assert.equal(worker.assets.run_worker_first, true); assert.equal(worker.workers_dev, false);
   assert.equal(worker.vars.OWNER_EMAIL, owner); assert.ok(worker.vars.TESTER_EMAILS.split(',').includes(owner));
   assert.ok(worker.vars.TESTER_EMAILS.split(',').includes('catriona@temperedthinking.com'));
+});
+
+import launch from '../config/live-booking.json' with { type: 'json' };
+
+function liveEnv(extra = {}) {
+  return env({ BASE_URL: launch.origin, BOOKINGS_OPEN: 'off', EMAIL_DELIVERY: 'on', EMAIL_FROM: 'bookings@fixture.example', RESEND_API_KEY: 'synthetic-resend', STRIPE_SECRET_KEY: 'rk_live_fixture', STRIPE_WEBHOOK_SECRET: 'whsec_live_fixture', ...extra });
+}
+
+test('live mode opens only with live credentials and working email configuration', () => {
+  assert.equal(liveRuntime(liveEnv()).acceptNewBookings, false);
+  assert.equal(liveRuntime(liveEnv({ BOOKINGS_OPEN: 'on' })).acceptNewBookings, true);
+  for (const extra of [{ STRIPE_SECRET_KEY: 'sk_test_fixture' }, { STRIPE_WEBHOOK_SECRET: '' }, { EMAIL_DELIVERY: 'off' }]) {
+    assert.throws(() => liveRuntime(liveEnv({ BOOKINGS_OPEN: 'on', ...extra })));
+  }
+});
+
+test('the live gateway serves guests publicly and requires the owner identity for every owner request', async () => {
+  const f = await accessFixture({ BASE_URL: launch.origin });
+  const gateway = createLiveGateway({ origin: launch.origin, verify: (req, conf) => verifyAccess(req, conf, f.options) });
+  const forwarded = [];
+  const config = {
+    ...f.config, ASSETS: { fetch: async req => new Response(new URL(req.url).pathname) },
+    BOOKINGS: { idFromName: name => name, get: name => ({
+      fetch: async req => {
+        assert.equal(name, 'summit-live-v1');
+        forwarded.push(req);
+        return new Response('{"ok":true}');
+      }
+    }) }
+  };
+  const get = (path, authenticated = false) => gateway(new Request(launch.origin + path, { headers: authenticated ? { 'Cf-Access-Jwt-Assertion': f.token } : {} }), config);
+  assert.equal((await get('/')).status, 200);
+  assert.equal((await get('/api/config')).status, 200);
+  assert.equal((await get('/booking-status.html')).status, 200);
+  for (const path of ['/admin', '/admin.html', '/api/access', '/api/admin/settings']) assert.equal((await get(path)).status, 403);
+  assert.equal((await get('/%61dmin.html')).status, 400);
+  assert.equal((await get('/admin.html/')).status, 404);
+  assert.equal((await get('/admin.html', true)).status, 200);
+  assert.equal((await get('/api/access', true)).status, 200);
+  assert.equal((await get('/api/admin/settings', true)).status, 200);
+  assert.equal(forwarded.at(-1).headers.get('authorization'), 'Bearer ' + config.ADMIN_TOKEN);
+  const webhook = await gateway(new Request(launch.origin + '/api/stripe/webhook', { method: 'POST', body: 'raw stripe body' }), config);
+  assert.equal(webhook.status, 200);
+  assert.equal(await forwarded.at(-1).text(), 'raw stripe body');
+});
+
+test('production uses the approved January opening date and can pause new sales while reconciling paid stays', async t => {
+  const storage = new StorageFixture(), stripe = new FakeStripe(), sent = [];
+  t.after(() => storage.close());
+  const mailer = { async send(message) { sent.push(message.kind); return 'fixture-delivery'; } };
+  const providers = { stripe, mailer, clock: () => Date.parse('2026-12-18T12:00:00Z') };
+  const settings = { ...seed, openingDate: launch.openingDate, pricesApproved: launch.pricesApproved };
+  const create = open => createBookingStore({ storage }, liveEnv({ BOOKINGS_OPEN: open }), providers, {
+    runtime: liveRuntime(liveEnv({ BOOKINGS_OPEN: open })), settings
+  });
+  const closed = create('off');
+  assert.equal((await (await closed.fetch(new Request(launch.origin + '/api/config'))).json()).paymentsEnabled, false);
+  assert.throws(() => closed.app.findQuote(selection({ checkIn: '2027-01-03', checkOut: '2027-01-05' })), /after opening/);
+  const dates = selection({ checkIn: '2027-01-04', checkOut: '2027-01-06' });
+  assert.throws(() => closed.app.findQuote({ ...dates, hamperId: 'breakfast-two', hamperQuantity: 1 }), /hamper is not yet available/);
+  const quote = closed.app.findQuote(dates);
+  assert.equal(quote.totalPence, 50000);
+  const make = key => new Request(launch.origin + '/api/checkout', {
+    method: 'POST', headers: { Origin: launch.origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...dates, ...guestFields(dates), requestKey: key, quoteHash: quote.hash, expectedTotalPence: quote.totalPence, termsAccepted: true })
+  });
+  assert.equal((await closed.fetch(make(randomUUID()))).status, 503);
+  assert.equal(stripe.creates, 0);
+  const open = create('on');
+  assert.equal((await open.fetch(make(randomUUID()))).status, 200);
+  const booking = open.repo.list()[0];
+  assert.equal(booking.data.paymentMode, 'live');
+  stripe.paid(booking.stripe_session_id);
+  const paused = create('off');
+  await paused.alarm();
+  assert.equal(paused.repo.get(booking.id).status, 'confirmed');
+  assert.deepEqual(sent.sort(), ['guest', 'owner']);
+  assert.equal(paused.repo.locked('2027-01-04', '2027-01-06').length, 2);
 });

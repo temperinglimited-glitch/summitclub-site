@@ -104,7 +104,8 @@
       var info = hamperInformation[h.id];
       if (mode !== 'live' || info && info.reviewed && info.description && info.allergens) option(hampers, h.id, h.name + ' · ' + P.money(h.pricePence));
     });
-    hampers.value = settings.hampers.some(function(h) { return h.id === previousHamper; }) ? previousHamper : '';
+    hampers.value = Array.from(hampers.options).some(function(o) { return o.value === previousHamper; }) ? previousHamper : '';
+    hampers.closest('.booking-hamper').hidden = mode === 'live' && hampers.options.length === 1;
     get('booking-hamper-quantity').disabled = !hampers.value;
     ['booking-in', 'booking-out'].forEach(function(id) { get(id).min = settings.openingDate > currentDay ? settings.openingDate : currentDay; get(id).max = P.addDays(currentDay, settings.horizonDays + (id === 'booking-out' ? 1 : 0)); });
     get('booking-terms-link').href = settings.termsUrl; get('booking-privacy-link').href = settings.privacyUrl;
@@ -250,12 +251,12 @@
   get('booking-country').addEventListener('change', function() { get('booking-postcode').required = ['GB', 'US', 'CA', 'AU'].includes(this.value); });
   get('calendar-prev').addEventListener('click', function() { month = nextMonth(month, -1); loadCalendar(); });
   get('calendar-next').addEventListener('click', function() { month = nextMonth(month, 1); loadCalendar(); });
-  document.querySelectorAll('[data-open-dates]').forEach(function(button) {
-    button.addEventListener('click', async function() {
-      if (!dialog.open) dialog.showModal();
-      await ready; await loadCalendar(); get('booking-lodge').focus();
-    });
-  });
+  async function openDates() {
+    if (!dialog.open) dialog.showModal();
+    await ready; await loadCalendar(); get('booking-lodge').focus();
+  }
+  document.querySelectorAll('[data-open-dates]').forEach(function(button) { button.addEventListener('click', openDates); });
+  if (location.hash === '#check-dates') openDates();
   get('booking-close').addEventListener('click', function() { dialog.close(); });
   dialog.addEventListener('click', function(event) { if (event.target === dialog) { var rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
   form.addEventListener('submit', async function(event) {

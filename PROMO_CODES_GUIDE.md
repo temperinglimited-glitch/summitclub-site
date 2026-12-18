@@ -5,9 +5,8 @@
 Guests enter **LOCALS** in the booking form and press **Apply code**.
 
 - 10% off the nightly accommodation price and additional-guest supplements.
-- The **stay** must finish by **Good Friday, 26 March 2027**. Departure on 26 March
-  is allowed; an Easter-weekend night is not discounted. This is a stay-date offer,
-  not an offer to book a summer stay before Easter.
+- The **stay** must finish by **15 March 2027**. Departure on 15 March
+  is allowed. Only nights before 15 March qualify.
 - Breakfast hampers and the children's sofa-bed extra remain at their normal prices.
 - Existing minimum stays, occupancy, availability and hamper notice still apply.
 - Codes are case-insensitive; they cannot be combined. An invalid or ineligible
@@ -16,7 +15,7 @@ Guests enter **LOCALS** in the booking form and press **Apply code**.
   the server's saved quote. No changes to existing reservations or past charges.
 
 Suggested factual wording for the handout: "10% off accommodation with LOCALS.
-For stays checking out by 26 March 2027. Extras excluded. Subject to availability
+For stays checking out by 15 March 2027. Extras excluded. Subject to availability
 and minimum stay. Book direct at summitclub.co."
 
 LOCALS is built into the website server. You do not need to create a Stripe
@@ -61,9 +60,9 @@ unchanged. Do not delete/recreate the Worker or change accounts.
 
 After deploying in your existing private test environment:
 
-- Apply LOCALS to two nights before Easter; accommodation should reduce by 10%.
+- Apply LOCALS to two nights checking out by 15 March; accommodation should reduce by 10%.
 - Add a hamper; its charge should stay unchanged.
-- Try a stay crossing into Easter weekend; LOCALS should be rejected.
+- Try a stay that checks out after 15 March; LOCALS should be rejected.
 - Create a two-night private code for your tester's email.
 - Confirm a stay without extras; it should require no card or payment.
 - Check the confirmation, owner booking, date availability and guest register.

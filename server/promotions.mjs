@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { BookingError } from './repository-core.mjs';
 
-export const LOCALS_LAST_CHECKOUT = '2027-03-26';
+export const LOCALS_LAST_CHECKOUT = '2027-03-15';
 export function promoCode(value) {
   if (value == null || value === '') return '';
   if (typeof value !== 'string') throw new BookingError('Enter a valid promotional code.');
@@ -16,7 +16,7 @@ export function applyPromotion(quote, input, repo, today) {
   let promotion;
   let cleaningFeePence = 0;
   if (code === 'LOCALS') {
-    if (quote.selection.checkOut > LOCALS_LAST_CHECKOUT) throw new BookingError('LOCALS is for stays checking out on or before 26 March 2027, before Easter weekend.');
+    if (quote.selection.checkOut > LOCALS_LAST_CHECKOUT) throw new BookingError('LOCALS is for stays checking out on or before 15 March 2027.');
     promotion = { id: 'locals-2027', label: 'LOCALS', percent: 10, type: 'public' };
   } else {
     const found = repo.promotionByHash(promoHash(code));

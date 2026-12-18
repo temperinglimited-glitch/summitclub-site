@@ -5,9 +5,8 @@ import { DurableSqlDatabase } from './sql-database.mjs';
 import { privateRuntime } from './runtime.mjs';
 import seed from '../config/pricing.json' with { type: 'json' };
 
-export function createBookingStore(ctx, env, providers = {}) {
-  const runtime = privateRuntime(env);
-  const repo = new CoreRepository(new DurableSqlDatabase(ctx.storage), seed);
+export function createBookingStore(ctx, env, providers = {}, { runtime = privateRuntime(env), settings = seed } = {}) {
+  const repo = new CoreRepository(new DurableSqlDatabase(ctx.storage), settings);
   const stripe = providers.stripe || new StripeGateway(env.STRIPE_SECRET_KEY || '');
   const mailer = providers.mailer || new EmailGateway({ apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM, ownerEmail: env.OWNER_EMAIL });
   const recovery = typeof ctx.storage.getCurrentBookmark === 'function' ? () => ctx.storage.getCurrentBookmark() : null;

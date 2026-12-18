@@ -50,6 +50,7 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
   }
   function findQuote(input) {
     const settings = repo.settings(), normalized = pricing.selection(settings, input, today());
+    if (runtime.mode === 'live' && normalized.hamperId && !hamperReady(normalized.hamperId)) throw new BookingError('That hamper is not yet available to purchase. Please remove it or contact us.', 409);
     if (normalized.hamperId && !pricing.hamperAvailable(normalized.checkIn, clock())) throw new BookingError(pricing.hamperNotice + ' Please remove the hamper or choose a later arrival date.');
     const oneBedroomRates = repo.oneBedroomRates(normalized.checkIn, normalized.checkOut);
     const nights = pricing.nights(normalized.checkIn, normalized.checkOut);
@@ -93,16 +94,17 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
     })().finally(() => { maintenancePromise = null; });
     return maintenancePromise;
   }
+  function checkoutEnabled(settings) {
+    return runtime.paymentsEnabled && runtime.acceptNewBookings !== false &&
+      (runtime.mode !== 'live' || settings.pricesApproved && readiness().ready);
+  }
   async function checkout(input) {
-    if (!runtime.paymentsEnabled) throw new BookingError('Online booking is not open yet. You can explore dates and prices.', 503);
     const settings = repo.settings();
+    if (!checkoutEnabled(settings)) throw new BookingError('Online booking is not open yet. You can explore dates and prices.', 503);
     if (settings.termsUrl !== TERMS_URL || settings.privacyUrl !== PRIVACY_URL || settings.termsVersion !== POLICY_VERSION) throw new BookingError('Booking policy links need an owner review before checkout can open.', 503);
-    if (runtime.mode === 'live' && !settings.pricesApproved) throw new BookingError('Online booking is temporarily unavailable.', 503);
-    if (runtime.mode === 'live' && !readiness().ready) throw new BookingError('Online booking is not open yet. Please contact Summit Club.', 503);
     const selection = pricing.selection(settings, input, today());
     const contact = bookingDetails.contact(input.contact);
     const details = bookingDetails.details(input.details, selection);
-    if (runtime.mode === 'live' && selection.hamperId && !hamperReady(selection.hamperId)) throw new BookingError('That hamper is not yet available to purchase. Please remove it or contact us.', 409);
     if (input.termsAccepted !== true) throw new BookingError('Please accept the booking terms and privacy notice.');
     if (input.termsVersion !== POLICY_VERSION) throw new BookingError('The booking terms have changed. Refresh the page and read them before continuing.', 409);
     const acceptedPolicy = policySnapshot();
@@ -226,7 +228,10 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
         if (path === '/api/admin/reconcile' && method === 'POST') { await maintenance(); return json({ checked: true }); }
         throw new BookingError('Not found.', 404);
       }
-      if (path === '/api/config' && method === 'GET') return json({ settings: repo.settings(), today: today(), mode: runtime.mode, paymentsEnabled: runtime.paymentsEnabled, policyVersion: POLICY_VERSION, policyHash: policySnapshot().sha256, cancellationSummary, hamperInformation: readiness().business.hamperInformation });
+      if (path === '/api/config' && method === 'GET') {
+        const settings = repo.settings();
+        return json({ settings, today: today(), mode: runtime.mode, paymentsEnabled: checkoutEnabled(settings), policyVersion: POLICY_VERSION, policyHash: policySnapshot().sha256, cancellationSummary, hamperInformation: readiness().business.hamperInformation });
+      }
       if (path === '/api/group-registration' && ['GET', 'POST'].includes(method)) {
         const id = url.searchParams.get('id');
         if (!uuid(id) || !equal(request.headers.get('authorization') || '', 'Bearer ' + groupToken(id))) throw new BookingError('Use the registration link shared by your lead guest.', 401);

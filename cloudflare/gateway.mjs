@@ -22,19 +22,33 @@ async function limitedRequest(request, maximum) {
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   return new Request(request, { body: bytes });
 }
-export function createPrivateGateway({ verify = verifyAccess } = {}) {
-  return async function fetchPrivate(request, env) {
+const bookingPages = new Set(['/', '/index.html', '/booking-status.html', '/guest-registration.html', '/booking-terms.html', '/privacy.html', '/admin.html']);
+
+function createGateway({ verify, liveOrigin = null }) {
+  return async function fetchBooking(request, env) {
     try {
       const url = new URL(request.url);
       let base; try { base = new URL(env.BASE_URL); } catch { return response({ error: 'Private testing has not been configured.' }, 503); }
-      if (base.protocol !== 'https:' || url.origin !== base.origin) return response({ error: 'Use the authorised private test address.' }, 403);
+      if (base.protocol !== 'https:' || url.origin !== base.origin || liveOrigin && base.origin !== liveOrigin) {
+        return response({ error: 'Use the configured booking address.' }, 403);
+      }
       let path; try { path = decodeURIComponent(url.pathname); } catch { return response({ error: 'Invalid address.' }, 400); }
-      // Stripe cannot sign in to Access. This one endpoint remains protected by the
-      // Stripe raw-body signature and test-mode/booking validation in the booking app.
+      // Production serves only canonical paths. The Access check precedes every owner route.
+      if (liveOrigin && (path !== url.pathname || !/^\/[A-Za-z0-9._/-]*$/.test(path) || path.includes('//'))) {
+        return response({ error: 'Invalid address.' }, 400);
+      }
+      // Stripe signs the raw request body instead of using an interactive Access login.
       const webhook = path === '/api/stripe/webhook' && url.pathname === path && request.method === 'POST';
-      let identity;
-      if (!webhook) identity = await verify(request, env);
       const ownerPath = path === '/admin' || path === '/admin.html' || path.startsWith('/api/admin');
+      let identity;
+      if (liveOrigin) {
+        if (ownerPath || path === '/api/access') {
+          identity = await verify(request, { ...env, TESTER_EMAILS: env.OWNER_EMAIL });
+          if (!identity?.owner) return response({ error: 'This area is available to the owner only.' }, 403);
+        }
+      } else if (!webhook) {
+        identity = await verify(request, env);
+      }
       if (ownerPath && !identity?.owner) return response({ error: 'This area is available to the owner only.' }, 403);
       if (path === '/api/access' && request.method === 'GET') return response(identity);
       if (path.startsWith('/api/')) {
@@ -45,15 +59,30 @@ export function createPrivateGateway({ verify = verifyAccess } = {}) {
           forwarded.headers.set('Authorization', 'Bearer ' + env.ADMIN_TOKEN);
         }
         forwarded.headers.set('X-Summit-Client-IP', request.headers.get('CF-Connecting-IP') || 'unknown');
-        const stub = env.BOOKINGS.get(env.BOOKINGS.idFromName('summit-private-test-v1'));
+        const stub = env.BOOKINGS.get(env.BOOKINGS.idFromName(liveOrigin ? 'summit-live-v1' : 'summit-private-test-v1'));
         return protect(await stub.fetch(forwarded));
       }
       if (!['GET','HEAD'].includes(request.method)) return response({ error: 'Method not supported.' }, 405);
-      if (!env.ASSETS) return response({ error: 'The private test website has not been built.' }, 503);
+      if (liveOrigin) {
+        if (path === '/admin') return protect(Response.redirect(base.origin + '/admin.html', 302));
+        if (!bookingPages.has(path) && !/^\/(assets|images)\/[A-Za-z0-9._-]+$/.test(path)) {
+          return response({ error: 'Not found.' }, 404);
+        }
+      }
+      if (!env.ASSETS) return response({ error: 'The booking website has not been built.' }, 503);
       return protect(await env.ASSETS.fetch(request));
     } catch (error) {
       const status = error.status || 503;
-      return response({ error: error.status ? error.message : 'Private booking testing is temporarily unavailable.' }, status);
+      return response({ error: error.status ? error.message : 'The booking service is temporarily unavailable.' }, status);
     }
   };
+}
+
+export function createPrivateGateway({ verify = verifyAccess } = {}) {
+  return createGateway({ verify });
+}
+
+export function createLiveGateway({ origin, verify = verifyAccess }) {
+  if (!origin || new URL(origin).origin !== origin) throw new Error('Provide the canonical live booking origin.');
+  return createGateway({ verify, liveOrigin: origin });
 }

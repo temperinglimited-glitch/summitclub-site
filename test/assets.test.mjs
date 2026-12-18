@@ -11,7 +11,7 @@ test('page scripts parse and every local HTML asset resolves inside the package'
     const html = readFileSync(resolve(root, page), 'utf8');
     for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
       const value = match[1]; if (!value || /^(?:https?:|mailto:|#)/.test(value)) continue;
-      assert.ok(existsSync(resolve(root, value.split(/[?#]/)[0].replace(/^\//, ''))), page + ': missing ' + value);
+      assert.ok(existsSync(resolve(root, decodeURIComponent(value.split(/[?#]/)[0]).replace(/^\//, ''))), page + ': missing ' + value);
     }
     for (const script of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
       const source = script[1].match(/src="([^"]+)"/);

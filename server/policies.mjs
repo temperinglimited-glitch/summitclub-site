@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import business from '../config/business.json' with { type: 'json' };
 
-export const POLICY_VERSION = '2026-11-13-draft-3';
+export const POLICY_VERSION = '2026-12-18';
 export const TERMS_URL = '/booking-terms.html';
 export const PRIVACY_URL = '/privacy.html';
 export const cancellationSummary = 'Full payment on booking. Cancel 30 or more days before arrival: full refund; 7–29 days: 50% refund; 0–6 days or no-show: no scheduled refund. Any amount retained is limited to reasonable loss, with savings and re-letting taken into account.';

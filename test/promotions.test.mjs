@@ -27,10 +27,10 @@ test('LOCALS discounts accommodation and guest supplements only, once, in intege
   assert.equal(rounded.discountPence, 20); assert.equal(rounded.totalPence, 182);
 });
 
-test('LOCALS permits checkout on 26 March and refuses any stay crossing Easter, invalid codes and stacking', async t => {
+test('LOCALS permits checkout on 15 March and refuses later stays, invalid codes and stacking', async t => {
   const f = fixture(t);
-  assert.equal((await offer(f, 'LOCALS', { checkIn: '2027-03-24', checkOut: '2027-03-26' })).response.status, 200);
-  for (const dates of [{ checkIn: '2027-03-25', checkOut: '2027-03-27' }, { checkIn: '2027-03-26', checkOut: '2027-03-28' }]) assert.equal((await offer(f, 'LOCALS', dates)).response.status, 400);
+  assert.equal((await offer(f, 'LOCALS', { checkIn: '2027-03-13', checkOut: '2027-03-15' })).response.status, 200);
+  for (const dates of [{ checkIn: '2027-03-14', checkOut: '2027-03-16' }, { checkIn: '2027-03-15', checkOut: '2027-03-17' }]) assert.equal((await offer(f, 'LOCALS', dates)).response.status, 400);
   for (const code of ['UNKNOWN', 'LOCALS,FREE', ['LOCALS'], { code: 'LOCALS' }]) assert.equal((await offer(f, code)).response.status, 400);
 });
 
