@@ -1,0 +1,15 @@
+SUMMIT CLUB HOMEPAGE UPDATE
+18 December 2026
+
+This package includes the revised homepage and its new photographs and map.
+Public booking stays closed. The build displays Bookings opening soon.
+The private test site at https://test.summitclub.co/ retains the existing
+booking form, Cloudflare email sign-in and Stripe test configuration.
+
+To publish the homepage, unzip this package and upload the public folder
+at the top level of the main branch of the website's GitHub repository.
+You should see public/index.html and the eight new files in public/images.
+https://github.com/temperinglimited-glitch/summitclub-site
+
+Use this package for the homepage while the booking launch is paused.
+The January production release is a separate package.
