@@ -20,6 +20,7 @@ export function guestConfirmationEmail(booking, context = {}) {
   if (copy.hasBreakfast && booking.data.hamperInformation?.allergens) rows.push(['Allergen information', booking.data.hamperInformation.allergens]);
   if (booking.data.details?.requests) rows.push(['Request · not yet agreed', booking.data.details.requests]);
   if (q.discountPence) rows.push(['Discount', q.promotion.label + ' · ' + q.promotion.percent + '% accommodation · −' + pricing.money(q.discountPence)]);
+  if (q.cleaningFeePence) rows.push(['Cleaning and laundry contribution', pricing.money(q.cleaningFeePence)]);
   rows.push([q.totalPence === 0 ? 'Payment' : 'Paid', q.totalPence === 0 ? 'Complimentary accommodation · no payment required' : pricing.money(q.totalPence) + (test ? ' · test payment' : '')], ['Booking reference', booking.id]);
   const registration = stayCopy.registrationText(progress, false);
   const registrationUrl = context.registrationUrl && /^https?:\/\//.test(context.registrationUrl) ? context.registrationUrl : '';

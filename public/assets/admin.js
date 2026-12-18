@@ -58,6 +58,7 @@
       tr.appendChild(guest);
       var detail = node('td', b.data.note || '');
       if (b.quote) {
+        if (b.quote.cleaningFeePence) detail.appendChild(node('small', 'Cleaning and laundry contribution · ' + money(b.quote.cleaningFeePence)));
         if (b.quote.discountPence) detail.appendChild(node('small', b.quote.promotion.label + ' · discount ' + money(b.quote.discountPence)));
         if (b.data.paymentMethod === 'complimentary') detail.appendChild(node('small', 'COMPLIMENTARY · no payment required'));
         detail.appendChild(node('span', b.quote.selection.adults + ' adults, ' + b.quote.selection.children + ' children'));
@@ -169,7 +170,7 @@
   function renderPromotions(promotions) {
     var area = get('owner-promotions'); area.replaceChildren();
     promotions.forEach(function(promo) {
-      var item = node('p', promo.label + ' · ' + promo.guest_email + ' · up to ' + promo.max_nights + ' nights · book by ' + promo.book_by + ' · check out by ' + promo.checkout_by + ' · ' + (promo.booking_id ? (promo.booking_status === 'confirmed' || promo.booking_status === 'cancelled' ? 'used' : 'held for checkout') : promo.active ? 'available' : 'disabled'));
+      var item = node('p', promo.label + ' · ' + promo.guest_email + ' · up to ' + promo.max_nights + ' nights · book by ' + promo.book_by + ' · check out by ' + promo.checkout_by + ' · ' + (promo.cleaning_fee_pence ? money(promo.cleaning_fee_pence) + ' cleaning and laundry' : 'no cleaning contribution') + (promo.include_sofa_bed ? ' · sofa bed included' : '') + ' · ' + (promo.booking_id ? (promo.booking_status === 'confirmed' || promo.booking_status === 'cancelled' ? 'used' : 'held for checkout') : promo.active ? 'available' : 'disabled'));
       if (promo.active && !promo.booking_id) {
         var disable = node('button', 'Disable code'); disable.type = 'button'; disable.className = 'btn';
         disable.addEventListener('click', async function() { try { await api('promotions/' + promo.id + '/disable', 'POST', {}); await refresh(); status('Invitation disabled.'); } catch (error) { status(error.message); } }); item.appendChild(disable);
@@ -182,7 +183,7 @@
     event.preventDefault(); if (!this.reportValidity()) return;
     var button = this.querySelector('button'); button.disabled = true;
     try {
-      var result = await api('promotions', 'POST', { email: get('promo-email').value, maxNights: Number(get('promo-nights').value), bookBy: get('promo-book-by').value, checkoutBy: get('promo-checkout-by').value });
+      var result = await api('promotions', 'POST', { email: get('promo-email').value, maxNights: Number(get('promo-nights').value), bookBy: get('promo-book-by').value, checkoutBy: get('promo-checkout-by').value, cleaningFeePence: Math.round(Number(get('promo-cleaning-fee').value) * 100), includeSofaBed: get('promo-include-sofa').checked });
       get('promo-created-code').value = result.promotion.code; get('promo-created').hidden = false; await refresh(); status('Private invitation created. Copy the code before leaving this page.');
     } catch (error) { status(error.message); } finally { button.disabled = false; }
   });

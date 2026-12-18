@@ -20,6 +20,7 @@
     if (copy.sofa === 'Reserved for children') row(list, 'Sofa bed', copy.sofa);
     row(list, 'Breakfast', copy.breakfast + (copy.hasBreakfast ? ', with chilled items in the fridge when you arrive. Ingredients for one generous breakfast per hamper, ready to cook in your lodge.' : '.'));
     if (q.discountPence) row(list, 'Discount', q.promotion.label + ' · ' + q.promotion.percent + '% accommodation · −' + window.SummitPricing.money(q.discountPence));
+    if (q.cleaningFeePence) row(list, 'Cleaning and laundry contribution', window.SummitPricing.money(q.cleaningFeePence));
     row(list, q.totalPence === 0 ? 'Payment' : 'Paid', q.totalPence === 0 ? 'Complimentary accommodation · no payment required' : window.SummitPricing.money(q.totalPence) + (data.mode === 'test' ? ' · test payment' : ''));
     row(list, 'Booking reference', data.id); row(list, 'Address', S.address);
     var progress = data.registrationProgress, registration = section(progress.complete ? 'Guest registration' : 'One thing before you come');

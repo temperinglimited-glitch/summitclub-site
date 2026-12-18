@@ -191,6 +191,7 @@
   }
   function renderQuote() {
     var area = get('booking-quote'); area.replaceChildren();
+    get('booking-sofa-price').textContent = quote?.promotion?.includeSofaBed ? 'Included with your invitation' : P.money(settings.sofaBedPerStayPence) + ' per booking';
     if (!quote) { area.appendChild(node('p', 'Choose your dates to see the total for your stay.')); updatePay(); return; }
     area.appendChild(node('p', quote.lodge.name + ' · ' + quote.nights + ' nights', 'booking-quote-heading'));
     area.appendChild(node('p', quote.selection.bedrooms === 1 ? 'One bedroom · second bedroom closed' : 'Two bedrooms', 'booking-help'));
@@ -201,6 +202,8 @@
     row('Accommodation', quote.accommodationPence);
     if (quote.guestSupplementPence) row('Additional guests', quote.guestSupplementPence);
     if (quote.sofaBedPence) row('Sofa bed for children · per booking', quote.sofaBedPence);
+    if (quote.selection.sofaBed && quote.promotion?.includeSofaBed) row('Sofa bed for children · included', 0);
+    if (quote.cleaningFeePence) row('Cleaning and laundry contribution', quote.cleaningFeePence);
     if (quote.hamperPence) row(quote.hamperName + ' × ' + quote.selection.hamperQuantity, quote.hamperPence);
     if (quote.discountPence) row(quote.promotion.label + ' · ' + quote.promotion.percent + '% accommodation discount', -quote.discountPence);
     row('Total for your stay', quote.totalPence, true);
@@ -220,7 +223,7 @@
       var result = connected ? (await api('/api/quote', input)).quote : P.quote(settings, input, { today: currentDay });
       if (run !== sequence) return;
       quote = result; renderQuote();
-      get('booking-promo-status').textContent = quote.promotion ? quote.promotion.label + ' applied · ' + quote.promotion.percent + '% off accommodation. Extras remain at full price.' : 'Discounts apply to accommodation and guest supplements. Breakfast and sofa-bed extras are charged normally.';
+      get('booking-promo-status').textContent = quote.promotion ? quote.promotion.label + ' applied · ' + quote.promotion.percent + '% off accommodation. Any charges are shown in your total.' : 'Discounts apply to accommodation and guest supplements. Your quote shows what is included and any extras or contributions to pay.';
     } catch (error) { if (run === sequence) { quote = null; renderQuote(); message(error.message); } }
   }
   function changed() {

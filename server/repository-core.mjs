@@ -23,6 +23,7 @@ export class CoreRepository {
       'CREATE TABLE IF NOT EXISTS one_bedroom_rates(lodge_id TEXT NOT NULL,night TEXT NOT NULL,',
       'price_pence INTEGER NOT NULL CHECK(price_pence>0),PRIMARY KEY(lodge_id,night));',
       'CREATE TABLE IF NOT EXISTS promotions(id TEXT PRIMARY KEY,code_hash TEXT UNIQUE NOT NULL,label TEXT NOT NULL,guest_email TEXT NOT NULL,max_nights INTEGER NOT NULL,book_by TEXT NOT NULL,checkout_by TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL);',
+      'CREATE TABLE IF NOT EXISTS promotion_stay_options(promo_id TEXT PRIMARY KEY REFERENCES promotions(id),cleaning_fee_pence INTEGER NOT NULL,include_sofa_bed INTEGER NOT NULL);',
       'CREATE TABLE IF NOT EXISTS promo_redemptions(promo_id TEXT PRIMARY KEY REFERENCES promotions(id),booking_id TEXT UNIQUE NOT NULL REFERENCES bookings(id));',
       'CREATE TABLE IF NOT EXISTS stripe_events(id TEXT PRIMARY KEY, processed_at INTEGER NOT NULL);',
       'CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY,booking_id TEXT NOT NULL REFERENCES bookings(id),',
@@ -130,10 +131,10 @@ export class CoreRepository {
     });
   }
   promotionByHash(hash) {
-    return this.db.prepare('SELECT p.*,r.booking_id FROM promotions p LEFT JOIN promo_redemptions r ON r.promo_id=p.id WHERE p.code_hash=?').get(hash);
+    return this.db.prepare('SELECT p.*,o.cleaning_fee_pence,o.include_sofa_bed,r.booking_id FROM promotions p LEFT JOIN promotion_stay_options o ON o.promo_id=p.id LEFT JOIN promo_redemptions r ON r.promo_id=p.id WHERE p.code_hash=?').get(hash);
   }
   promotions() {
-    return this.db.prepare('SELECT p.id,p.label,p.guest_email,p.max_nights,p.book_by,p.checkout_by,p.active,r.booking_id,b.status AS booking_status FROM promotions p LEFT JOIN promo_redemptions r ON r.promo_id=p.id LEFT JOIN bookings b ON b.id=r.booking_id ORDER BY p.created_at DESC LIMIT 200').all();
+    return this.db.prepare('SELECT p.id,p.label,p.guest_email,p.max_nights,p.book_by,p.checkout_by,p.active,COALESCE(o.cleaning_fee_pence,0) AS cleaning_fee_pence,COALESCE(o.include_sofa_bed,0) AS include_sofa_bed,r.booking_id,b.status AS booking_status FROM promotions p LEFT JOIN promotion_stay_options o ON o.promo_id=p.id LEFT JOIN promo_redemptions r ON r.promo_id=p.id LEFT JOIN bookings b ON b.id=r.booking_id ORDER BY p.created_at DESC LIMIT 200').all();
   }
   createPromotion(input, now, today) {
     const email = String(input.email || '').trim().toLowerCase();
@@ -141,11 +142,21 @@ export class CoreRepository {
     const nights = pricing.integer(Number(input.maxNights), this.settings().minNights, this.settings().maxNights, 'maximum nights');
     pricing.date(input.bookBy); pricing.date(input.checkoutBy);
     if (input.bookBy < today || input.checkoutBy < today || input.bookBy > input.checkoutBy) throw new BookingError('Choose valid booking and departure deadlines.');
+    const cleaningFeePence = pricing.integer(input.cleaningFeePence ?? 0, 0, 100000, 'cleaning and laundry contribution');
+    if (cleaningFeePence > 0 && cleaningFeePence < 30) throw new BookingError('Enter £0 or at least £0.30 for the cleaning and laundry contribution.');
+    if (input.includeSofaBed !== undefined && typeof input.includeSofaBed !== 'boolean') throw new BookingError('Choose whether the invitation covers the sofa bed.');
+    const includeSofaBed = input.includeSofaBed === true;
     const code = 'SCG-' + randomBytes(16).toString('hex').toUpperCase(), id = randomUUID();
     const label = 'Private stay · ' + code.slice(-4);
-    this.db.prepare('INSERT INTO promotions(id,code_hash,label,guest_email,max_nights,book_by,checkout_by,created_at) VALUES(?,?,?,?,?,?,?,?)')
-      .run(id, createHash('sha256').update(code).digest('hex'), label, email, nights, input.bookBy, input.checkoutBy, now);
-    return { id, code, label, email, maxNights: nights, bookBy: input.bookBy, checkoutBy: input.checkoutBy };
+    this.transaction(() => {
+      this.db.prepare('INSERT INTO promotions(id,code_hash,label,guest_email,max_nights,book_by,checkout_by,created_at) VALUES(?,?,?,?,?,?,?,?)')
+        .run(id, createHash('sha256').update(code).digest('hex'), label, email, nights, input.bookBy, input.checkoutBy, now);
+      if (cleaningFeePence || includeSofaBed) {
+        this.db.prepare('INSERT INTO promotion_stay_options(promo_id,cleaning_fee_pence,include_sofa_bed) VALUES(?,?,?)')
+          .run(id, cleaningFeePence, Number(includeSofaBed));
+      }
+    });
+    return { id, code, label, email, maxNights: nights, bookBy: input.bookBy, checkoutBy: input.checkoutBy, cleaningFeePence, includeSofaBed };
   }
   disablePromotion(id) { this.db.prepare('UPDATE promotions SET active=0 WHERE id=?').run(id); }
   reserve({ requestKey, requestHash, quote, data, now, blocked = false, complimentary = false }) {

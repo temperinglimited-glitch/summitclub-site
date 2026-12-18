@@ -1,0 +1,27 @@
+SUMMIT CLUB PRIVATE STAY UPDATE
+18 December 2026
+
+Upload the public, server and test folders from this ZIP to the root of
+https://github.com/temperinglimited-glitch/summitclub-site on main.
+The ZIP contains only changed files and these instructions.
+Upload the changed files together and let the existing builds finish.
+The homepage includes the 14 December wording edits.
+
+In the booking system's owner panel, open Promotional codes & complimentary stays.
+Enter the guest's booking email, maximum nights and deadlines. Enter the fixed
+cleaning and laundry contribution in pounds and tick the sofa bed option if
+the invitation includes it. Create a single-use code and copy it when shown.
+Breakfast hampers are charged at the normal rate when selected.
+
+A code is tied to the invited guest's email and can confirm one booking.
+The cleaning and laundry amount appears once per booking in the quote,
+Stripe checkout and booking confirmation. A zero total confirms without
+card details. Existing codes retain their original terms. A separate
+database table stores the new invitation options.
+
+The public site displayed Bookings opening soon when this update was prepared.
+Issue real guest codes in the owner panel for the production booking system
+after the update is deployed and public booking is enabled. The test
+database and test payments are separate. No live invitations are in this ZIP.
+
+The 94 automated checks and both Cloudflare asset builds passed.

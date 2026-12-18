@@ -304,14 +304,14 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <div class="head">
       <div><p class="label">The detail</p><h2>Hotel-grade, down to the taps.</h2></div>
-      <p>Beds dressed in crisp hotel linen over Respa mattresses, a Mourne Textiles throw folded at the foot. Brass rain showers set into deep green tile. Acoustic panelling to quieten the evening. Each detail chosen for the moment you come in off the hill.</p>
+      <p>Beds dressed in crisp hotel linen over Respa mattresses. Brass rain showers set into deep green tile. Acoustic panelling to quieten the evening.</p>
     </div>
     <div class="dgrid">
       <figure class="tall"><img src="images/brass-rain-shower.jpg" alt="Brass rain shower head on green vertical tile" style="object-position:50% 40%"><figcaption>A power shower in each shower room</figcaption></figure>
       <figure><img src="images/white-pillows.jpg" alt="Crisp white pillows against the slatted headboard, the window above" style="object-position:50% 55%"><figcaption>Respa mattresses, hotel linen</figcaption></figure>
       <figure><img src="images/bathroom-mirror.jpg" alt="Lit mirror, brass tap and green tile in the shower room" style="object-position:50% 45%"><figcaption>Lit mirrors, green tile</figcaption></figure>
       <figure><img src="images/brass-hand-shower.jpg" alt="Brass hand shower on green tile" style="object-position:50% 50%"><figcaption>A hand shower too</figcaption></figure>
-      <figure class="wide"><img src="images/towels-green-throw.jpg" alt="Folded towels on the bed beside a green Mourne Textiles throw" style="object-position:50% 60%"><figcaption>Mourne Textiles throws</figcaption></figure>
+      <figure class="wide"><img src="images/towels-green-throw.jpg" alt="Folded towels on crisp bed linen" style="object-position:50% 60%"><figcaption>Linen and towels</figcaption></figure>
       <figure><img src="images/rattan-pendant.jpg" alt="Woven rattan pendant light, the kitchen and window behind" style="object-position:50% 30%"><figcaption>Woven pendant, warm light</figcaption></figure>
       <figure><img src="images/coffee-machine.jpg" alt="Coffee pouring into a black mug from the pod machine" style="object-position:50% 55%"><figcaption>Coffee on</figcaption></figure>
       <figure><img src="images/brass-towel-rail.jpg" alt="Brass towel rail on green tile in the shower room" style="object-position:50% 40%"><figcaption>Brass towel rails</figcaption></figure>
@@ -321,7 +321,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
       <p class="label">What family and group cabins usually go without</p>
         <ul class="details">
           <li>Hotel-grade Respa mattresses on zip-and-lock beds: a king-size or two singles in each bedroom</li>
-          <li>Hotel-grade linen, and Mourne Textiles throws</li>
+          <li>Hotel-grade linen</li>
           <li>A full kitchen: oven and hob, dishwasher, fridge, pod coffee machine and toaster</li>
           <li>A power shower in each shower room</li>
           <li>Acoustic panelling, which softens the sound inside</li>
@@ -408,7 +408,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
       <details open=""><summary>How many people can stay?</summary><p>Up to four adults per cabin; children cannot be added to a four-adult booking. Families of two adults and three children can stay using the sofa bed. The sofa bed is for children only and must be reserved in advance for <span id="page-sofa-price">£30</span> per booking, plus any additional guest charges shown in your quote. Book both cabins for bigger groups.</p></details>
       <details id="booking-one-bedroom-faq" hidden><summary>Can we book just one bedroom?</summary><p>On selected low-season dates, up to two guests can book the lodge with one bedroom. You still have the kitchen, living area and bathroom to yourselves; the second bedroom remains closed.</p></details>
       <details><summary>Check-in and check-out?</summary><p>Check-in from 3pm, check-out by 11am.</p></details>
-      <details><summary>Can we bring the dog?</summary><p>No dogs, so the linen and the Mourne Textiles throws stay fresh for every guest, including those with allergies. Assistance dogs are always welcome.</p></details>
+      <details><summary>Can we bring the dog?</summary><p>No dogs, so the linen stays fresh for every guest, including those with allergies. Assistance dogs are always welcome.</p></details>
       <details><summary>Is there a cleaning fee?</summary><p>No. Cleaning is included in the price.</p></details>
       <details><summary>What if we need to cancel?</summary><p>Cancel 30 or more days before arrival: full refund. At 7–29 days: 50% refund. At 0–6 days or for a no-show: no scheduled refund. Any amount we retain is limited to reasonable loss, allowing for savings and re-letting. We recommend travel insurance.</p></details>
       <details><summary>Is there a minimum stay?</summary><p id="page-minimum-stay">Two nights.</p></details>
@@ -464,7 +464,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
       <div class="booking-promotion">
         <label class="booking-field">Promotional code <span class="booking-optional">(optional)</span><input id="booking-promo" name="promoCode" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="booking-promo-status"></label>
         <p><button type="button" class="btn" id="booking-promo-apply">Apply code</button> <button type="button" class="btn" id="booking-promo-remove" hidden>Remove code</button></p>
-        <p class="booking-help" id="booking-promo-status" role="status">Discounts apply to accommodation and guest supplements. Breakfast and sofa-bed extras are charged normally.</p>
+        <p class="booking-help" id="booking-promo-status" role="status">Discounts apply to accommodation and guest supplements. Your quote shows what is included and any extras or contributions to pay.</p>
       </div>
       <div id="booking-quote" class="booking-quote" aria-live="polite"><p>Choose your dates to see the total for your stay.</p></div>
       <fieldset><legend>Your details</legend>
@@ -530,6 +530,6 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 <script>window.SUMMIT_BOOKING_DEFAULTS={"brand":"Summit Club","currency":"gbp","pricesApproved":false,"bookingRulesVersion":2,"hamperVersion":2,"openingDate":"2026-12-01","horizonDays":540,"minNights":2,"maxNights":28,"baseGuests":2,"winterPence":25000,"standardPence":36000,"peakPence":42000,"weekendSupplementPence":0,"extraGuestPerNightPence":2500,"sofaBedPerStayPence":3000,"termsVersion":"2026-11-13-draft-3","lodges":[{"id":"lodge-one","name":"Lodge 1 — Roscaire"},{"id":"lodge-two","name":"Lodge 2 — Finn"}],"hampers":[{"id":"breakfast-two","name":"Small breakfast hamper · for two","pricePence":3000},{"id":"breakfast-family","name":"Large breakfast hamper · for four","pricePence":4500}],"peakRanges":[{"from":"2027-02-11","to":"2027-02-15"},{"from":"2027-03-25","to":"2027-04-05"}],"termsUrl":"/booking-terms.html","privacyUrl":"/privacy.html"};</script>
 <script src="assets/pricing.js?v=20261113-breakfast-3" defer></script>
 <script src="assets/booking-details.js?v=20261112-3" defer></script>
-<script src="assets/booking.js?v=20261209-promo-1" defer></script>
+<script src="assets/booking.js?v=20261218-private-stays" defer></script>
 </body></html>
 

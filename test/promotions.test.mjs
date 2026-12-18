@@ -130,3 +130,53 @@ test('owner release of an unresolved unpaid reservation returns the held private
   const release = await f.call('/api/admin/bookings/' + b.id + '/release-unresolved', { method: 'POST', auth: f.runtime.adminToken, value: { noPaymentAcknowledged: true } });
   assert.equal(release.status, 200); assert.equal((await offer(f, p.code)).response.status, 200);
 });
+
+test('private stay with £95 cleaning and laundry charges that contribution once plus optional hampers', async t => {
+  const f = fixture(t);
+  const p = await invitation(f, { cleaningFeePence: 9500, includeSofaBed: true, bookBy: '2027-03-10', checkoutBy: '2027-03-12' });
+  assert.equal(p.cleaningFeePence, 9500);
+  const guestParty = { adults: 2, children: 3, sofaBed: true };
+  const withoutHamper = (await offer(f, p.code, guestParty)).response.body.quote;
+  assert.equal(withoutHamper.totalPence, 9500);
+  assert.equal(withoutHamper.accommodationNetPence, 0);
+  assert.equal(withoutHamper.guestSupplementNetPence, 0);
+  assert.equal(withoutHamper.sofaBedPence, 0);
+  const dates = { checkIn: '2027-03-10', checkOut: '2027-03-12' };
+  const quote = (await offer(f, p.code, { ...dates, ...guestParty, hamperId: 'breakfast-family', hamperQuantity: 2 })).response.body.quote;
+  assert.equal(quote.totalPence, 18500);
+  assert.equal(quote.subtotalPence - quote.discountPence, quote.totalPence);
+  assert.equal(quote.cleaningFeePence, 9500);
+  assert.equal((await offer(f, p.code, { checkIn: '2027-03-11', checkOut: '2027-03-13' })).response.status, 400);
+  const started = await f.call('/api/checkout', { method: 'POST', value: checkout(quote, p.code) });
+  assert.equal(started.status, 200);
+  const booking = f.repo.list()[0];
+  let fields;
+  await new StripeGateway('rk_test_fake', async (_, options) => {
+    fields = options.body;
+    return new Response('{"id":"fake"}');
+  }).create(booking, f.runtime.baseUrl, 'fake-token');
+  assert.equal(fields.get('line_items[0][price_data][product_data][name]'), 'Cleaning and laundry contribution');
+  assert.equal(fields.get('line_items[0][price_data][unit_amount]'), '9500');
+  assert.equal(fields.get('line_items[1][price_data][unit_amount]'), '9000');
+  assert.equal(fields.get('line_items[2][price_data][unit_amount]'), null);
+  f.stripe.paid(booking.stripe_session_id);
+  await f.webhook(booking.stripe_session_id);
+  assert.equal(f.repo.get(booking.id).status, 'confirmed');
+  assert.match(bookingEmailContent({ kind: 'guest' }, booking, 'owner@example.com').text, /Cleaning and laundry contribution: £95/);
+  assert.equal((await offer(f, p.code, { ...dates, lodgeId: 'lodge-two' })).response.status, 400);
+});
+
+test('fully hosted stay includes the optional sofa bed and leaves only a selected hamper payable', async t => {
+  const f = fixture(t);
+  const p = await invitation(f, { includeSofaBed: true });
+  const guestParty = { adults: 2, children: 3, sofaBed: true };
+  const quoteWithHamper = (await offer(f, p.code, { ...guestParty, hamperId: 'breakfast-two', hamperQuantity: 1 })).response.body.quote;
+  assert.equal(quoteWithHamper.totalPence, 3000);
+  const quote = (await offer(f, p.code, guestParty)).response.body.quote;
+  assert.equal(quote.totalPence, 0);
+  assert.equal(quote.selection.sofaBed, true);
+  assert.equal((await f.call('/api/checkout', { method: 'POST', value: checkout(quote, p.code) })).status, 200);
+  assert.equal(f.repo.list()[0].status, 'confirmed');
+  assert.equal(f.stripe.creates, 0);
+  assert.equal((await offer(f, p.code, { lodgeId: 'lodge-two' })).response.status, 400);
+});

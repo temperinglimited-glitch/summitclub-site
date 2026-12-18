@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Summit Club · Owner</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/booking.css?v=20261112-3"><script defer src="assets/pricing.js?v=20261113-breakfast-3"></script><script defer src="assets/booking-details.js?v=20261112-3"></script><script defer src="assets/admin.js?v=20261209-promo-1"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Summit Club · Owner</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/booking.css?v=20261112-3"><script defer src="assets/pricing.js?v=20261113-breakfast-3"></script><script defer src="assets/booking-details.js?v=20261112-3"></script><script defer src="assets/admin.js?v=20261218-private-stays"></script></head>
 <body><main class="owner-page">
   <p class="label">Summit Club · Owner</p><h1>Your lodges, in one place.</h1>
   <p><a href="index.html">View website</a></p>
@@ -32,8 +32,10 @@
         <label>Maximum nights<input type="number" id="promo-nights" min="2" max="28" value="2" required></label>
         <label>Must book by<input type="date" id="promo-book-by" value="2027-03-25" required></label>
         <label>Must check out by<input type="date" id="promo-checkout-by" value="2027-03-26" required></label>
+        <label>Cleaning and laundry contribution (£)<input type="number" id="promo-cleaning-fee" min="0" max="1000" step="0.01" value="0" required></label>
+        <label class="owner-check"><input type="checkbox" id="promo-include-sofa">Include the children’s sofa bed if selected</label>
       </div><p><button type="submit" class="btn dark">Create single-use code</button></p></form>
-      <p class="booking-help">100% off accommodation and guest supplements for the invited email and stay length. Extras are still payable. Keep the generated code private; it is shown only once. A confirmed invitation stays used if the booking is later cancelled.</p>
+      <p class="booking-help">100% off accommodation and guest supplements for the invited email and stay length. The breakfast hamper is charged at the usual price. Copy the code when it appears and share it privately with the invited guest. A confirmed invitation stays used if the booking is later cancelled.</p>
       <div id="promo-created" hidden><label class="booking-field">Your new private code<input id="promo-created-code" readonly autocomplete="off"></label><p class="booking-help">Copy this code into your invitation. Ask the guest to enter the same email address when booking.</p></div>
       <div id="owner-promotions" class="booking-help"></div>
     </section>
