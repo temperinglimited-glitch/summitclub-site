@@ -109,8 +109,6 @@
     ['booking-in', 'booking-out'].forEach(function(id) { get(id).min = settings.openingDate > currentDay ? settings.openingDate : currentDay; get(id).max = P.addDays(currentDay, settings.horizonDays + (id === 'booking-out' ? 1 : 0)); });
     get('booking-terms-link').href = settings.termsUrl; get('booking-privacy-link').href = settings.privacyUrl;
     document.querySelectorAll('[data-policy]').forEach(function(link) { link.href = settings[link.dataset.policy === 'terms' ? 'termsUrl' : 'privacyUrl']; });
-    var rateDescription = get('page-rate-description');
-    if (rateDescription) rateDescription.textContent = 'Choose your dates, party size and extras for a full quote. Cleaning included.';
     get('page-sofa-price').textContent = P.money(settings.sofaBedPerStayPence);
     get('page-sofa-list-price').textContent = P.money(settings.sofaBedPerStayPence);
     get('booking-sofa-price').textContent = P.money(settings.sofaBedPerStayPence) + ' per booking';
