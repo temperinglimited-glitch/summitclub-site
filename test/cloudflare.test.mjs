@@ -164,7 +164,8 @@ test('Cloudflare build separates the public brochure from private booking and ad
   const root = fileURLToPath(new URL('../', import.meta.url));
   execFileSync(process.execPath, ['scripts/build-cloudflare.mjs'], { cwd: root });
   const publicHtml = readFileSync(new URL('../dist/public/index.html', import.meta.url), 'utf8');
-  assert.ok(publicHtml.includes('Bookings opening soon')); assert.equal(publicHtml.includes('id="booking-form"'), false);
+  assert.match(publicHtml, /data-open-dates="" disabled aria-disabled="true">Check dates<\/button>/);
+  assert.equal(publicHtml.includes('id="booking-form"'), false);
   assert.equal(publicHtml.includes('assets/booking.js'), false); assert.equal(publicHtml.includes('assets/pricing.js'), false);
   assert.equal(existsSync(new URL('../dist/public/admin.html', import.meta.url)), false);
   assert.equal(existsSync(new URL('../dist/public/assets/booking.js', import.meta.url)), false);
