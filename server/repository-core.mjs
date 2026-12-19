@@ -59,7 +59,7 @@ export class CoreRepository {
     // Only replace the original placeholder links. Do not reset owner pricing or custom policies.
     const policies = this.settings();
     const placeholderPolicies = policies.termsUrl === 'https://claude.ai/artifact/XKiY5cFXe3K2sqZ8JmtVn1' && policies.privacyUrl === 'https://claude.ai/artifact/GtF9st82U5NJbu3KEPhbeo';
-    const earlierManagedDraft = policies.termsUrl === TERMS_URL && policies.privacyUrl === PRIVACY_URL && ['2026-11-12-draft-1', '2026-11-12-draft-2'].includes(policies.termsVersion);
+    const earlierManagedDraft = policies.termsUrl === TERMS_URL && policies.privacyUrl === PRIVACY_URL && ['2026-11-12-draft-1', '2026-11-12-draft-2', '2026-11-13-draft-3'].includes(policies.termsVersion);
     if (placeholderPolicies || earlierManagedDraft) {
       policies.termsUrl = TERMS_URL; policies.privacyUrl = PRIVACY_URL; policies.termsVersion = POLICY_VERSION;
       this.db.prepare('UPDATE settings SET json=? WHERE id=1').run(JSON.stringify(policies));
