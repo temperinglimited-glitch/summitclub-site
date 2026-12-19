@@ -207,7 +207,13 @@ test('the live gateway serves guests publicly and requires the owner identity fo
     }) }
   };
   const get = (path, authenticated = false) => gateway(new Request(launch.origin + path, { headers: authenticated ? { 'Cf-Access-Jwt-Assertion': f.token } : {} }), config);
-  assert.equal((await get('/')).status, 200);
+  const homepage = await get('/');
+  assert.equal(homepage.status, 200);
+  assert.equal(await homepage.text(), '/index.html');
+  const mapPath = '/images/Layered%20Green%20Landscape%20Map%20with%20Castle%20Keep.png';
+  const map = await get(mapPath);
+  assert.equal(map.status, 200);
+  assert.equal(await map.text(), mapPath);
   assert.equal((await get('/api/config')).status, 200);
   assert.equal((await get('/booking-status.html')).status, 200);
   for (const path of ['/admin', '/admin.html', '/api/access', '/api/admin/settings']) assert.equal((await get(path)).status, 403);

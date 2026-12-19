@@ -33,8 +33,9 @@ function createGateway({ verify, liveOrigin = null }) {
         return response({ error: 'Use the configured booking address.' }, 403);
       }
       let path; try { path = decodeURIComponent(url.pathname); } catch { return response({ error: 'Invalid address.' }, 400); }
+      const liveAsset = /^\/(assets|images)\/[A-Za-z0-9._ -]+$/.test(path) && url.pathname === path.replaceAll(' ', '%20');
       // Production serves only canonical paths. The Access check precedes every owner route.
-      if (liveOrigin && (path !== url.pathname || !/^\/[A-Za-z0-9._/-]*$/.test(path) || path.includes('//'))) {
+      if (liveOrigin && !liveAsset && (path !== url.pathname || !/^\/[A-Za-z0-9._/-]*$/.test(path) || path.includes('//'))) {
         return response({ error: 'Invalid address.' }, 400);
       }
       // Stripe signs the raw request body instead of using an interactive Access login.
@@ -65,11 +66,16 @@ function createGateway({ verify, liveOrigin = null }) {
       if (!['GET','HEAD'].includes(request.method)) return response({ error: 'Method not supported.' }, 405);
       if (liveOrigin) {
         if (path === '/admin') return protect(Response.redirect(base.origin + '/admin.html', 302));
-        if (!bookingPages.has(path) && !/^\/(assets|images)\/[A-Za-z0-9._-]+$/.test(path)) {
+        if (!bookingPages.has(path) && !liveAsset) {
           return response({ error: 'Not found.' }, 404);
         }
       }
       if (!env.ASSETS) return response({ error: 'The booking website has not been built.' }, 503);
+      // The production asset binding uses exact filenames.
+      if (liveOrigin && path === '/') {
+        url.pathname = '/index.html';
+        return protect(await env.ASSETS.fetch(new Request(url, request)));
+      }
       return protect(await env.ASSETS.fetch(request));
     } catch (error) {
       const status = error.status || 503;
