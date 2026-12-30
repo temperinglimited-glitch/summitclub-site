@@ -203,7 +203,8 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
         }
         if (path === '/api/admin/rates' && method === 'PUT') {
           const value = await body(request);
-          repo.setOverride(value.lodgeId, value.from, value.to, value.pricePence, value.bedrooms == null ? 2 : value.bedrooms);
+          if (value.bedrooms != null && value.bedrooms !== 2) throw new BookingError('Only two-bedroom rates can be changed.');
+          repo.setOverride(value.lodgeId, value.from, value.to, value.pricePence, 2);
           return json({ saved: true });
         }
         if (/^\/api\/admin\/bookings\/[0-9a-f-]+\/cancel$/.test(path) && method === 'POST') {
@@ -275,7 +276,7 @@ export function createApp({ repo, stripe, mailer, runtime, recovery = null, cloc
       if (path === '/api/availability' && method === 'GET') {
         const settings = repo.settings(), from = url.searchParams.get('from'), to = url.searchParams.get('to');
         const days = pricing.nights(from, to, 62), locks = repo.locked(from, to), overrides = repo.overrides(from, to);
-        const bedrooms = pricing.integer(Number(url.searchParams.get('bedrooms') || '2'), 1, 2, 'bedrooms');
+        const bedrooms = pricing.integer(Number(url.searchParams.get('bedrooms') || '2'), 2, 2, 'bedrooms');
         const one = repo.oneBedroomRates(from, to);
         const lodgeId = url.searchParams.get('lodgeId') || 'any';
         const lodges = settings.lodges.filter(l => lodgeId === 'any' || lodgeId === l.id);

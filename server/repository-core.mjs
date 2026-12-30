@@ -37,6 +37,12 @@ export class CoreRepository {
       const migrated = pricing.validateSettings({ ...previous, sofaBedPerStayPence: 3000, pricesApproved: false });
       this.db.prepare('UPDATE settings SET json=? WHERE id=1').run(JSON.stringify(migrated));
     }
+    // Apply the current guest pricing rules without changing existing booking quotes.
+    const guestPricing = this.settings();
+    if (guestPricing.baseGuests !== 4 || guestPricing.extraGuestPerNightPence !== 0 || guestPricing.sofaBedPerStayPence !== 3000) {
+      guestPricing.baseGuests = 4; guestPricing.extraGuestPerNightPence = 0; guestPricing.sofaBedPerStayPence = 3000;
+      this.db.prepare('UPDATE settings SET json=? WHERE id=1').run(JSON.stringify(guestPricing));
+    }
     // Upgrade the original placeholder labels while preserving owner-customised names.
     const named = this.settings();
     let renamed = false;
@@ -59,7 +65,7 @@ export class CoreRepository {
     // Only replace the original placeholder links. Do not reset owner pricing or custom policies.
     const policies = this.settings();
     const placeholderPolicies = policies.termsUrl === 'https://claude.ai/artifact/XKiY5cFXe3K2sqZ8JmtVn1' && policies.privacyUrl === 'https://claude.ai/artifact/GtF9st82U5NJbu3KEPhbeo';
-    const earlierManagedDraft = policies.termsUrl === TERMS_URL && policies.privacyUrl === PRIVACY_URL && ['2026-11-12-draft-1', '2026-11-12-draft-2', '2026-11-13-draft-3'].includes(policies.termsVersion);
+    const earlierManagedDraft = policies.termsUrl === TERMS_URL && policies.privacyUrl === PRIVACY_URL && ['2026-11-12-draft-1', '2026-11-12-draft-2', '2026-11-13-draft-3', '2026-12-18'].includes(policies.termsVersion);
     if (placeholderPolicies || earlierManagedDraft) {
       policies.termsUrl = TERMS_URL; policies.privacyUrl = PRIVACY_URL; policies.termsVersion = POLICY_VERSION;
       this.db.prepare('UPDATE settings SET json=? WHERE id=1').run(JSON.stringify(policies));

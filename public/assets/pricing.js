@@ -51,13 +51,13 @@
       horizonDays: integer(input.horizonDays, 30, 1095, 'booking horizon'),
       minNights: integer(input.minNights, 1, 28, 'minimum stay'),
       maxNights: integer(input.maxNights, 1, 90, 'maximum stay'),
-      baseGuests: integer(input.baseGuests, 1, 4, 'included guests'),
+      baseGuests: 4,
       winterPence: integer(input.winterPence, 100, 500000, 'winter price'),
       standardPence: integer(input.standardPence, 100, 500000, 'standard price'),
       peakPence: integer(input.peakPence, 100, 500000, 'peak price'),
       weekendSupplementPence: integer(input.weekendSupplementPence, 0, 100000, 'weekend supplement'),
-      extraGuestPerNightPence: integer(input.extraGuestPerNightPence, 0, 100000, 'guest supplement'),
-      sofaBedPerStayPence: integer(input.sofaBedPerStayPence, 0, 100000, 'sofa-bed charge'),
+      extraGuestPerNightPence: 0,
+      sofaBedPerStayPence: 3000,
       termsVersion: text(input.termsVersion, 1, 80, 'terms version')
     };
     date(s.openingDate);
@@ -103,7 +103,7 @@
       bedroomOne: input.bedroomOne || 'king', bedroomTwo: input.bedroomTwo || 'king'
     };
     if (input.sofaBed != null && typeof input.sofaBed !== 'boolean') fail('Check your sofa-bed selection.');
-    if (value.bedrooms === 1) value.bedroomTwo = 'closed';
+    if (value.bedrooms !== 2) fail('Only two-bedroom stays are currently available.');
     if (value.lodgeId !== 'any' && !settings.lodges.some(function(l) { return l.id === value.lodgeId; })) fail('Choose an available lodge.');
     var days = nights(value.checkIn, value.checkOut, settings.maxNights);
     if (days.length < settings.minNights) fail('The minimum stay is ' + settings.minNights + ' nights.');
@@ -112,7 +112,6 @@
     if (value.checkOut > addDays(firstDay, settings.horizonDays + 1)) fail('Those dates are beyond the booking calendar.');
     var guests = value.adults + value.children;
     if (value.adults === 4 && value.children > 0) fail('Four adults cannot be combined with children in one lodge.');
-    if (value.bedrooms === 1 && guests > 2) fail('The one-bedroom option is for a maximum of two guests. Choose two bedrooms for a larger party.');
     if (value.sofaBed && (value.children === 0 || value.bedrooms !== 2)) fail('The sofa bed can be reserved for children on a two-bedroom booking.');
     var familyOfFive = value.adults === 2 && value.children === 3;
     if (guests > 4 && !familyOfFive) fail('Each lodge sleeps four; the five-person option is for two adults and three children using the sofa bed.');
@@ -144,10 +143,9 @@
     var value = selection(settings, input, options.today);
     var days = nights(value.checkIn, value.checkOut, settings.maxNights);
     var lodge = settings.lodges.find(function(l) { return l.id === value.lodgeId; }) || settings.lodges[0];
-    var extraGuests = Math.max(0, value.adults + value.children - settings.baseGuests);
     var daily = days.map(function(day) {
       var base = nightlyRate(settings, day, lodge.id, options.overrides, value.bedrooms, options.oneBedroomRates);
-      return { date: day, basePence: base, guestSupplementPence: extraGuests * settings.extraGuestPerNightPence, totalPence: base + extraGuests * settings.extraGuestPerNightPence };
+      return { date: day, basePence: base, guestSupplementPence: 0, totalPence: base };
     });
     var accommodationPence = daily.reduce(function(sum, row) { return sum + row.basePence; }, 0);
     var guestSupplementPence = daily.reduce(function(sum, row) { return sum + row.guestSupplementPence; }, 0);

@@ -234,3 +234,5 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 @media (max-width:520px){.dp-day{min-height:48px}.dp-day span{font-size:10px}}
 
 .dp-day{background:#1A221A;color:#EEEBE3}.dp-day.in{background:#2C3A2C;border-color:#3A4A3A}.dp-day.end{background:#D2B78F;border-color:#D2B78F;color:#121812}.dp-day.end span{color:#3A3020}
+
+.utility-footer{margin:24px auto;padding:16px 24px;max-width:1100px;border-top:1px solid var(--rule);color:var(--soft);font-size:14px;line-height:1.5}

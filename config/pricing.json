@@ -7,12 +7,12 @@
   "horizonDays": 540,
   "minNights": 2,
   "maxNights": 28,
-  "baseGuests": 2,
+  "baseGuests": 4,
   "winterPence": 25000,
   "standardPence": 36000,
   "peakPence": 42000,
   "weekendSupplementPence": 0,
-  "extraGuestPerNightPence": 2500,
+  "extraGuestPerNightPence": 0,
   "sofaBedPerStayPence": 3000,
   "lodges": [
     {
@@ -48,6 +48,6 @@
   ],
   "termsUrl": "/booking-terms.html",
   "privacyUrl": "/privacy.html",
-  "termsVersion": "2026-12-18",
+  "termsVersion": "2026-12-29",
   "hamperVersion": 2
 }

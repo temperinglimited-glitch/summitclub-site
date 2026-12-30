@@ -5,8 +5,7 @@
   get('owner-calendar-month').value = P.today().slice(0, 7);
   var labels = [
     ['winterPence', 'Winter rate £', true], ['standardPence', 'Standard rate £', true], ['peakPence', 'Peak rate £', true],
-    ['weekendSupplementPence', 'Friday / Saturday supplement £', true], ['extraGuestPerNightPence', 'Extra guest per night £', true],
-    ['sofaBedPerStayPence', 'Children’s sofa bed per booking £', true], ['baseGuests', 'Guests included in base price', false],
+    ['weekendSupplementPence', 'Friday / Saturday supplement £', true],
     ['minNights', 'Minimum nights', false], ['maxNights', 'Maximum nights', false], ['horizonDays', 'Days ahead guests can book', false]
   ];
   function node(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
@@ -118,7 +117,7 @@
     get('owner-outbox').replaceChildren();
     outbox.forEach(function(m) { get('owner-outbox').appendChild(node('p', m.kind + ' · ' + m.status + ' · ' + m.booking_id + ' · attempts: ' + m.attempts + (m.last_error ? ' · ' + m.last_error : ''))); });
     if (!outbox.length) get('owner-outbox').textContent = 'No confirmation emails queued.';
-    get('override-count').textContent = overrides.length + ' two-bedroom nightly overrides · ' + (oneBedroomRates || []).length + ' one-bedroom lodge-nights open.';
+    get('override-count').textContent = overrides.length + ' nightly price overrides.';
   }
   async function loadPriceCalendar() {
     var run = ++calendarSequence, month = get('owner-calendar-month').value;
@@ -139,13 +138,12 @@
         var button = node('button'); button.type = 'button'; button.className = 'owner-rate-day';
         button.appendChild(node('b', String(Number(day.date.slice(8)))));
         button.appendChild(node('small', '2 beds ' + money(rate.twoBedroomPence)));
-        button.appendChild(node('small', rate.oneBedroomPence == null ? '1 bed closed' : '1 bed ' + money(rate.oneBedroomPence)));
         if (rate.reserved) { button.appendChild(node('small', 'Booked / held')); button.classList.add('is-reserved'); }
-        button.setAttribute('aria-label', day.date + ': two bedrooms ' + money(rate.twoBedroomPence) + ', one bedroom ' + (rate.oneBedroomPence == null ? 'closed' : money(rate.oneBedroomPence)));
+        button.setAttribute('aria-label', day.date + ': ' + money(rate.twoBedroomPence));
         button.addEventListener('click', function() {
           get('override-lodge').value = lodgeId;
           get('override-from').value = day.date; get('override-to').value = P.addDays(day.date, 1);
-          var amount = get('override-bedrooms').value === '1' ? rate.oneBedroomPence : rate.twoBedroomPence;
+          var amount = rate.twoBedroomPence;
           get('override-price').value = amount == null ? '' : (amount / 100).toFixed(2);
           get('override-price').focus(); status('Editing ' + day.date + '. Save daily prices to apply your change.');
         });
@@ -226,7 +224,7 @@
   });
   get('owner-override').addEventListener('submit', async function(e) {
     e.preventDefault();
-    try { await api('rates', 'PUT', { lodgeId: get('override-lodge').value, bedrooms: Number(get('override-bedrooms').value), from: get('override-from').value, to: get('override-to').value, pricePence: get('override-price').value === '' ? null : pounds(get('override-price').value) }); await refresh(); status('Daily prices and one-bedroom availability saved. Existing booking totals are unchanged.'); }
+    try { await api('rates', 'PUT', { lodgeId: get('override-lodge').value, bedrooms: 2, from: get('override-from').value, to: get('override-to').value, pricePence: get('override-price').value === '' ? null : pounds(get('override-price').value) }); await refresh(); status('Daily prices saved. Existing booking totals are unchanged.'); }
     catch (error) { status(error.message); }
   });
   // The Cloudflare gateway authenticates the owner and supplies the backend secret.

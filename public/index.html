@@ -422,8 +422,8 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="wrap">
     <p class="label">Before you book</p>
     <div class="faq">
-      <details><summary>How many people can stay?</summary><p>Each cabin sleeps up to four adults across its two bedrooms. Coming as two adults and three children? We can make up the sofa bed for the third child. It's for children only, costs <span id="page-sofa-price">£30</span> a booking plus any extra guest charges shown in your quote, and needs to be reserved in advance. We can't add children to a booking of four adults, so for bigger groups, book both cabins.</p></details>
-      <details id="booking-one-bedroom-faq" hidden><summary>Can we book just one bedroom?</summary><p>On selected quieter dates, up to two guests can book a cabin with one bedroom. You still have the kitchen, living area and bathroom to yourselves; the second bedroom stays closed.</p></details>
+      <details><summary>How many people can stay?</summary><p>Each cabin sleeps up to four adults across its two bedrooms. Coming as two adults and three children? We can make up the sofa bed for the third child. It's for children only, costs <span id="page-sofa-price">£30</span> a booking, and needs to be reserved in advance. We can't add children to a booking of four adults, so for bigger groups, book both cabins.</p></details>
+      <details><summary>What are the house rules?</summary><p>No smoking or vaping indoors. No parties or events. Only the guests on your booking can stay overnight. Please keep noise down outside from 10pm to 8am. No fireworks, and no open fires. If someone seriously or repeatedly breaks these rules, we may ask your party to leave. Any refund would depend on the circumstances and our reasonable losses.</p></details>
       <details><summary>Check-in and check-out?</summary><p>Check-in is from 3pm, and check-out is by 11am, which leaves time for one last breakfast with the view.</p></details>
       <details><summary>Can we bring the dog?</summary><p>We're sorry, but the cabins are dog-free, so the linen stays fresh for every guest, including those with allergies. Assistance dogs are always welcome.</p></details>
       <details><summary>What if we need to cancel?</summary><p>We know plans change. Cancel 30 days or more before you arrive and we'll refund you in full. Cancel 7 to 29 days before, and we'll refund half. Within 6 days of arrival, or if you don't arrive, there's no scheduled refund, but anything we keep is limited to our reasonable loss, allowing for savings and re-letting. We'd recommend travel insurance.</p></details>
@@ -442,7 +442,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
   <div class="booking-layout">
     <div class="booking-calendar">
       <div class="booking-month"><button type="button" id="calendar-prev" aria-label="Previous month">‹</button><h3 id="calendar-heading"></h3><button type="button" id="calendar-next" aria-label="Next month">›</button></div>
-      <p class="booking-calendar-note" id="calendar-note">Choose arrival, then departure. Nightly prices shown are for two guests.</p>
+      <p class="booking-calendar-note" id="calendar-note">Nightly prices are per cabin, for up to four guests</p>
       <div class="booking-calendar-grid" id="booking-calendar-grid" aria-label="Stay calendar"></div>
       <p class="booking-calendar-key"><span>● Selected stay</span><span class="calendar-unavailable-key">Unavailable nights are crossed out</span></p>
       <div class="booking-tips"><p class="label">Your place in the Mournes</p><p>Two bedrooms. One big view.<br>Check-in from 3pm. Check-out by 11am.<br>Cleaning is included.</p></div>
@@ -450,7 +450,6 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
     <form id="booking-form" class="booking-form">
       <fieldset><legend>Your stay</legend>
         <label class="booking-field">Lodge<select id="booking-lodge" name="lodgeId"><option value="lodge-one">Lodge 1 — Roscaire</option><option value="lodge-two">Lodge 2 — Finn</option></select></label>
-        <label class="booking-field" id="booking-bedrooms-field" hidden>Bedrooms<select id="booking-bedrooms" name="bedrooms" disabled><option value="2">Two bedrooms · full lodge</option><option value="1">One bedroom · selected low-season dates</option></select><span id="booking-bedroom-help" class="booking-help">The one-bedroom option is for up to two guests, with the second bedroom closed.</span></label>
         <div class="booking-fields">
           <label class="booking-field">Arrival<input type="date" id="booking-in" name="checkIn" required></label>
           <label class="booking-field">Departure<input type="date" id="booking-out" name="checkOut" required></label>
@@ -480,7 +479,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
       <div class="booking-promotion">
         <label class="booking-field">Promotional code <span class="booking-optional">(optional)</span><input id="booking-promo" name="promoCode" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="booking-promo-status"></label>
         <p><button type="button" class="btn" id="booking-promo-apply">Apply code</button> <button type="button" class="btn" id="booking-promo-remove" hidden>Remove code</button></p>
-        <p class="booking-help" id="booking-promo-status" role="status">Discounts apply to accommodation and guest supplements. Your quote shows what is included and any extras or contributions to pay.</p>
+        <p class="booking-help" id="booking-promo-status" role="status">Discounts apply to accommodation. Your quote shows what is included and any extras or contributions to pay.</p>
       </div>
       <div id="booking-quote" class="booking-quote" aria-live="polite"><p>Choose your dates to see the total for your stay.</p></div>
       <fieldset><legend>Your details</legend>
@@ -521,7 +520,7 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
         <div><dt>Email</dt><dd><a href="mailto:hello@summitclub.co">hello@summitclub.co</a></dd></div>
       </dl>
     </div>
-    <div class="legal"><a data-policy="privacy" href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a><a data-policy="terms" href="/booking-terms.html" target="_blank" rel="noopener">Booking terms</a><button type="button" data-open-cookies="">Cookies</button><span>© Tempering NI Ltd, trading as Summit Club</span></div>
+    <div class="legal"><a data-policy="privacy" href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a><a data-policy="terms" href="/booking-terms.html" target="_blank" rel="noopener">Booking terms</a><button type="button" data-open-cookies="">Cookies</button><span>© Tempering NI Limited, trading as Summit Club. Registered in Northern Ireland, company number NI717654. Registered office: 10C Clontafleece Road, Warrenpoint, Newry, Co Down, BT34 3QS. VAT number 478976016.</span></div>
   </div>
 </footer>
 <dialog class="cookies" id="cookies" aria-labelledby="ck-h">
@@ -542,9 +541,9 @@ dialog.dates::backdrop{background:rgba(20,28,20,.6)}
 })();
 </script>
 
-<script>window.SUMMIT_BOOKING_DEFAULTS={"brand":"Summit Club","currency":"gbp","pricesApproved":false,"bookingRulesVersion":2,"hamperVersion":2,"openingDate":"2026-12-01","horizonDays":540,"minNights":2,"maxNights":28,"baseGuests":2,"winterPence":25000,"standardPence":36000,"peakPence":42000,"weekendSupplementPence":0,"extraGuestPerNightPence":2500,"sofaBedPerStayPence":3000,"termsVersion":"2026-11-13-draft-3","lodges":[{"id":"lodge-one","name":"Lodge 1 — Roscaire"},{"id":"lodge-two","name":"Lodge 2 — Finn"}],"hampers":[{"id":"breakfast-two","name":"Small breakfast hamper · for two","pricePence":3000},{"id":"breakfast-family","name":"Large breakfast hamper · for four","pricePence":4500}],"peakRanges":[{"from":"2027-02-11","to":"2027-02-15"},{"from":"2027-03-25","to":"2027-04-05"}],"termsUrl":"/booking-terms.html","privacyUrl":"/privacy.html"};</script>
-<script src="assets/pricing.js?v=20261113-breakfast-3" defer></script>
+<script>window.SUMMIT_BOOKING_DEFAULTS={"brand":"Summit Club","currency":"gbp","pricesApproved":false,"bookingRulesVersion":2,"hamperVersion":2,"openingDate":"2026-12-01","horizonDays":540,"minNights":2,"maxNights":28,"baseGuests":4,"winterPence":25000,"standardPence":36000,"peakPence":42000,"weekendSupplementPence":0,"extraGuestPerNightPence":0,"sofaBedPerStayPence":3000,"termsVersion":"2026-12-29","lodges":[{"id":"lodge-one","name":"Lodge 1 — Roscaire"},{"id":"lodge-two","name":"Lodge 2 — Finn"}],"hampers":[{"id":"breakfast-two","name":"Small breakfast hamper · for two","pricePence":3000},{"id":"breakfast-family","name":"Large breakfast hamper · for four","pricePence":4500}],"peakRanges":[{"from":"2027-02-11","to":"2027-02-15"},{"from":"2027-03-25","to":"2027-04-05"}],"termsUrl":"/booking-terms.html","privacyUrl":"/privacy.html"};</script>
+<script src="assets/pricing.js?v=20261229-pricing" defer></script>
 <script src="assets/booking-details.js?v=20261112-3" defer></script>
-<script src="assets/booking.js?v=20261218-private-stays" defer></script>
+<script src="assets/booking.js?v=20261229-pricing" defer></script>
 </body></html>
 

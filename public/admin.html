@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Summit Club · Owner</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/booking.css?v=20261112-3"><script defer src="assets/pricing.js?v=20261113-breakfast-3"></script><script defer src="assets/booking-details.js?v=20261112-3"></script><script defer src="assets/admin.js?v=20261218-private-stays"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Summit Club · Owner</title><link rel="stylesheet" href="assets/site.css?v=20261229-pricing"><link rel="stylesheet" href="assets/booking.css?v=20261112-3"><script defer src="assets/pricing.js?v=20261229-pricing"></script><script defer src="assets/booking-details.js?v=20261112-3"></script><script defer src="assets/admin.js?v=20261229-pricing"></script></head>
 <body><main class="owner-page">
   <p class="label">Summit Club · Owner</p><h1>Your lodges, in one place.</h1>
   <p><a href="index.html">View website</a></p>
@@ -25,7 +25,7 @@
       </form>
     </section>
     <section class="owner-panel"><h2>Promotional codes &amp; complimentary stays</h2>
-      <p>LOCALS gives 10% off accommodation and guest supplements for stays checking out by 15 March 2027. Breakfast and sofa-bed extras are charged normally. Codes cannot be combined.</p>
+      <p>LOCALS gives 10% off accommodation for stays checking out by 15 March 2027. Breakfast and sofa-bed extras are charged normally. Codes cannot be combined.</p>
       <h3>Create a private free-stay invitation</h3>
       <form id="owner-promotion"><div class="owner-grid">
         <label>Invited guest’s email<input type="email" id="promo-email" maxlength="254" required autocomplete="off"></label>
@@ -35,7 +35,7 @@
         <label>Cleaning and laundry contribution (£)<input type="number" id="promo-cleaning-fee" min="0" max="1000" step="0.01" value="0" required></label>
         <label class="owner-check"><input type="checkbox" id="promo-include-sofa">Include the children’s sofa bed if selected</label>
       </div><p><button type="submit" class="btn dark">Create single-use code</button></p></form>
-      <p class="booking-help">100% off accommodation and guest supplements for the invited email and stay length. The breakfast hamper is charged at the usual price. Copy the code when it appears and share it privately with the invited guest. A confirmed invitation stays used if the booking is later cancelled.</p>
+      <p class="booking-help">100% off accommodation for the invited email and stay length. The breakfast hamper is charged at the usual price. Copy the code when it appears and share it privately with the invited guest. A confirmed invitation stays used if the booking is later cancelled.</p>
       <div id="promo-created" hidden><label class="booking-field">Your new private code<input id="promo-created-code" readonly autocomplete="off"></label><p class="booking-help">Copy this code into your invitation. Ask the guest to enter the same email address when booking.</p></div>
       <div id="owner-promotions" class="booking-help"></div>
     </section>
@@ -47,8 +47,8 @@
         <label>Reason<input id="block-note" maxlength="200" value="Owner use" required></label>
       </div><p style="margin-top:20px"><button class="btn dark">Block dates</button></p></form>
     </section>
-    <section class="owner-panel"><h2>Daily prices &amp; one-bedroom dates</h2>
-      <p class="booking-help">Choose the bedroom option below, then click a day to edit it. You can also enter a date range and apply the price to both lodges. One-bedroom stays are closed until you enter a price for their dates.</p>
+    <section class="owner-panel"><h2>Daily prices</h2>
+      <p class="booking-help">Click a day to edit its price, or enter a date range and apply the price to both lodges.</p>
       <div class="owner-grid" style="margin:20px 0">
         <label>Calendar lodge<select id="owner-calendar-lodge"></select></label>
         <label>Month<input type="month" id="owner-calendar-month"></label>
@@ -57,12 +57,11 @@
       <p class="booking-help" id="owner-calendar-note" role="status"></p>
       <form id="owner-override"><div class="owner-grid">
         <label>Lodge<select id="override-lodge" required></select></label>
-        <label>Bedroom option<select id="override-bedrooms"><option value="2">Two bedrooms</option><option value="1">One bedroom · maximum two guests</option></select></label>
         <label>First night<input type="date" id="override-from" required></label>
         <label>Departure / end of override<input type="date" id="override-to" required></label>
-        <label>Nightly base rate in £<input type="number" id="override-price" min="1" step=".01" placeholder="Blank restores / closes"></label>
+        <label>Nightly base rate in £<input type="number" id="override-price" min="1" step=".01" placeholder="Blank restores seasonal rate"></label>
       </div><p style="margin-top:20px"><button class="btn dark">Save daily prices</button></p></form>
-      <p class="booking-help" style="margin-top:12px">Two bedrooms: entering a price replaces the seasonal base and weekend supplement; blank restores the seasonal rate. One bedroom: entering a price opens those dates at that rate; blank closes the one-bedroom option. Guest supplements and extras are added separately. Existing reservations keep their agreed prices.</p>
+      <p class="booking-help" style="margin-top:12px">Entering a price replaces the seasonal base and weekend supplement; blank restores the seasonal rate. Optional extras are added separately. Existing reservations keep their agreed prices.</p>
       <p id="override-count" class="booking-help"></p>
     </section>
     <section class="owner-panel"><h2>Bookings &amp; blocked dates</h2>
@@ -72,4 +71,4 @@
     <section class="owner-panel"><h2>Before live bookings</h2><p class="booking-help" id="owner-readiness"></p><p class="booking-help">Business identity and hamper information are maintained in config/business.json. Terms and privacy wording are maintained in server/policies.mjs and rebuilt with the website. See BOOKING_PROCESS_UPDATE.md for the remaining launch checks.</p></section>
     <section class="owner-panel"><h2>Recovery record</h2><p class="booking-help">Record a Cloudflare recovery bookmark before a release. It identifies a point within Cloudflare’s 30-day recovery history; it is not a downloaded backup. Restores require a separate, tested recovery procedure.</p><button type="button" class="btn" id="owner-recovery">Show current recovery bookmark</button><p class="booking-help" id="owner-recovery-result" style="overflow-wrap:anywhere"></p></section>
   </div>
-</main></body></html>
+</main><p class="utility-footer">© Tempering NI Limited, trading as Summit Club. Registered in Northern Ireland, company number NI717654. Registered office: 10C Clontafleece Road, Warrenpoint, Newry, Co Down, BT34 3QS. VAT number 478976016.</p></body></html>

@@ -2,8 +2,6 @@
   'use strict';
   var P = window.SummitPricing, settings = window.SUMMIT_BOOKING_DEFAULTS;
   var D = window.SummitDetails, policyVersion = '', policyHash = '', hamperInformation = {};
-  // Set true to offer the one-/two-bedroom choice again. Hidden bookings use the full lodge.
-  var bedroomChoiceEnabled = false;
   var dialog = document.getElementById('booking-dialog'), form = document.getElementById('booking-form');
   var get = function(id) { return document.getElementById(id); };
   var appliedCode = '';
@@ -11,7 +9,7 @@
   var days = [], requestKey = null, lastSubmission = null, working = false;
   var currentDay = P.today(), first = settings.openingDate > currentDay ? settings.openingDate : currentDay;
   var month = first.slice(0, 7) + '-01';
-  var priceFields = ['booking-lodge', 'booking-bedrooms', 'booking-sofa', 'booking-in', 'booking-out', 'booking-adults', 'booking-children', 'booking-bedroom-one', 'booking-bedroom-two', 'booking-hamper', 'booking-hamper-quantity'];
+  var priceFields = ['booking-lodge', 'booking-sofa', 'booking-in', 'booking-out', 'booking-adults', 'booking-children', 'booking-bedroom-one', 'booking-bedroom-two', 'booking-hamper', 'booking-hamper-quantity'];
   function node(tag, text, className) {
     var element = document.createElement(tag);
     if (text != null) element.textContent = text;
@@ -19,7 +17,7 @@
     return element;
   }
   function message(text) { get('booking-error').textContent = text || ''; get('booking-error').hidden = !text; }
-  function bedroomCount() { return bedroomChoiceEnabled ? Number(get('booking-bedrooms').value) : 2; }
+  function bedroomCount() { return 2; }
   function selection() {
     return {
       lodgeId: get('booking-lodge').value,
@@ -72,26 +70,17 @@
     get('booking-postcode').required = ['GB', 'US', 'CA', 'AU'].includes(get('booking-country').value);
   }
   function syncGuestOptions() {
-    get('booking-bedrooms-field').hidden = !bedroomChoiceEnabled;
-    get('booking-one-bedroom-faq').hidden = !bedroomChoiceEnabled;
-    get('booking-bedrooms').disabled = !bedroomChoiceEnabled;
-    if (!bedroomChoiceEnabled) get('booking-bedrooms').value = '2';
-    var bedrooms = bedroomCount(), adults = Number(get('booking-adults').value);
-    var maxChildren = bedrooms === 1 ? Math.max(0, 2 - adults) : adults === 2 ? 3 : Math.max(0, 4 - adults);
-    Array.from(get('booking-adults').options).forEach(function(o) { o.disabled = bedrooms === 1 && Number(o.value) > 2; });
+    var adults = Number(get('booking-adults').value);
+    var maxChildren = adults === 2 ? 3 : Math.max(0, 4 - adults);
     Array.from(get('booking-children').options).forEach(function(o) { o.disabled = Number(o.value) > maxChildren; });
     if (Number(get('booking-children').value) > maxChildren) get('booking-children').value = String(maxChildren);
-    var children = Number(get('booking-children').value), sofaEligible = children > 0 && bedrooms === 2;
-    get('booking-bedrooms').querySelector('option[value="1"]').disabled = adults + children > 2;
-    get('booking-bedroom-two-field').hidden = bedrooms === 1;
-    get('booking-bedroom-two').disabled = bedrooms === 1;
+    var children = Number(get('booking-children').value), sofaEligible = children > 0;
     get('booking-sofa-option').hidden = !sofaEligible;
     get('booking-sofa').disabled = !sofaEligible;
     if (!sofaEligible) get('booking-sofa').checked = false;
     get('booking-sofa').required = adults === 2 && children === 3;
     get('booking-sofa-help').textContent = adults === 2 && children === 3 ? 'Please reserve the sofa bed for your party of five. It is prepared for the children.' : 'Please select this in advance if your children will use the sofa bed.';
-    get('booking-bedroom-help').textContent = bedrooms === 1 ? 'For up to two guests on selected low-season dates. The second bedroom remains closed.' : 'One-bedroom stays are available on selected low-season dates for up to two guests.';
-    get('booking-capacity-help').textContent = bedrooms === 1 ? 'One bedroom: maximum two guests. The sofa bed is available on two-bedroom family bookings.' : adults === 4 ? 'Four adults maximum. Children cannot be added to a four-adult booking.' : 'Four guests per lodge. Two adults and three children can stay with the sofa bed reserved.';
+    get('booking-capacity-help').textContent = adults === 4 ? 'Four adults maximum. Children cannot be added to a four-adult booking.' : 'Four guests per lodge. Two adults and three children can stay with the sofa bed reserved.';
   }
   function configure() {
     var lodge = get('booking-lodge'), previousLodge = lodge.value;
@@ -118,7 +107,7 @@
       mode === 'test' ? 'Test booking · No real payment will be taken. Draft prices are for review.' :
       paymentsEnabled ? (settings.pricesApproved ? 'Book direct · Full payment secures your stay.' : 'Draft prices · Online booking is not open yet.') :
       'Booking preview · Online payment is not open yet. You can explore your stay below.';
-    get('calendar-note').textContent = 'Choose arrival, then departure. Nightly prices shown are for ' + settings.baseGuests + ' guests.';
+    get('calendar-note').textContent = 'Nightly prices are per cabin, for up to four guests';
     syncGuestOptions(); syncDetails(); updatePay();
   }
   var ready = (async function() {
@@ -193,13 +182,12 @@
     get('booking-sofa-price').textContent = quote?.promotion?.includeSofaBed ? 'Included with your invitation' : P.money(settings.sofaBedPerStayPence) + ' per booking';
     if (!quote) { area.appendChild(node('p', 'Choose your dates to see the total for your stay.')); updatePay(); return; }
     area.appendChild(node('p', quote.lodge.name + ' · ' + quote.nights + ' nights', 'booking-quote-heading'));
-    area.appendChild(node('p', quote.selection.bedrooms === 1 ? 'One bedroom · second bedroom closed' : 'Two bedrooms', 'booking-help'));
+    area.appendChild(node('p', 'Two bedrooms', 'booking-help'));
     function row(label, amount, total) {
       var line = node('div', null, 'booking-price-row' + (total ? ' booking-price-total' : ''));
       line.append(node('span', label), node('span', P.money(amount))); area.appendChild(line);
     }
     row('Accommodation', quote.accommodationPence);
-    if (quote.guestSupplementPence) row('Additional guests', quote.guestSupplementPence);
     if (quote.sofaBedPence) row('Sofa bed for children · per booking', quote.sofaBedPence);
     if (quote.selection.sofaBed && quote.promotion?.includeSofaBed) row('Sofa bed for children · included', 0);
     if (quote.cleaningFeePence) row('Cleaning and laundry contribution', quote.cleaningFeePence);
@@ -222,7 +210,7 @@
       var result = connected ? (await api('/api/quote', input)).quote : P.quote(settings, input, { today: currentDay });
       if (run !== sequence) return;
       quote = result; renderQuote();
-      get('booking-promo-status').textContent = quote.promotion ? quote.promotion.label + ' applied · ' + quote.promotion.percent + '% off accommodation. Any charges are shown in your total.' : 'Discounts apply to accommodation and guest supplements. Your quote shows what is included and any extras or contributions to pay.';
+      get('booking-promo-status').textContent = quote.promotion ? quote.promotion.label + ' applied · ' + quote.promotion.percent + '% off accommodation. Any charges are shown in your total.' : 'Discounts apply to accommodation. Your quote shows what is included and any extras or contributions to pay.';
     } catch (error) { if (run === sequence) { quote = null; renderQuote(); message(error.message); } }
   }
   function changed() {
@@ -235,7 +223,7 @@
   }
   priceFields.forEach(function(id) { get(id).addEventListener('change', function() {
     if (id === 'booking-in' && get(id).value) month = get(id).value.slice(0, 7) + '-01';
-    changed(); if (id === 'booking-lodge' || id === 'booking-in' || id === 'booking-bedrooms') loadCalendar();
+    changed(); if (id === 'booking-lodge' || id === 'booking-in') loadCalendar();
   }); });
   get('booking-promo-apply').addEventListener('click', function() {
     appliedCode = get('booking-promo').value.trim().toUpperCase(); get('booking-promo').value = appliedCode;
